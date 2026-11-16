@@ -9,7 +9,7 @@ Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os
 
 Foi construído a seguir o fluxograma do projeto. Cada caixa do fluxograma é uma pasta do código, e o sistema mostra no ecrã qual etapa está a executar.
 
-### 🔗 [Ver o dashboard online (demonstração)](https://italomartins27.github.io/sistema-processamento-dados/)
+> **Ver o dashboard:** depois de correr o sistema, abra-o com `python main.py dashboard --abrir`. Há também uma demonstração pronta em [`docs/index.html`](docs/index.html): descarregue o ficheiro e abra-o no navegador.
 
 ![Dashboard — tema claro](docs/img/dashboard-claro.png)
 
@@ -96,7 +96,7 @@ Cada categoria tem sempre a mesma cor: **Construção** laranja/terracota, **Ven
 |---|---|
 | ![Dashboard escuro](docs/img/dashboard-escuro.png) | ![Explorar dados](docs/img/dashboard-explorar.png) |
 
-Há uma versão de demonstração, feita com os dados de exemplo, **online em [italomartins27.github.io/sistema-processamento-dados](https://italomartins27.github.io/sistema-processamento-dados/)** (ficheiro [`docs/index.html`](docs/index.html)).
+Há uma versão de demonstração, feita com os dados de exemplo, em [`docs/index.html`](docs/index.html). Basta abri-la no navegador.
 
 ## Estrutura de pastas
 
