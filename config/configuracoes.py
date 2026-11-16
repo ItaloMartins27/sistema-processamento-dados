@@ -113,6 +113,14 @@ PRIORIZAR_NOME_DO_ARQUIVO = False
 TXT_SEPARADOR = "\t"             # tabulação (abre bem no Excel)
 
 # ------------------------------------------------------------------
+# ETAPA 11 — DASHBOARD (o que o cliente vê)
+# ------------------------------------------------------------------
+DASHBOARD = {
+    "titulo": "Painel de Gestão",
+    "empresa": "",          # ex.: "Construções Silva, Lda." (aparece no topo do painel)
+}
+
+# ------------------------------------------------------------------
 # ETAPA 10 — INTEGRAÇÃO COM INTELIGÊNCIA ARTIFICIAL (Claude)
 # ------------------------------------------------------------------
 # Sem a biblioteca "anthropic" ou sem chave (ANTHROPIC_API_KEY), o sistema

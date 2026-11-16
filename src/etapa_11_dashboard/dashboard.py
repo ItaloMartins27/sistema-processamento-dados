@@ -107,6 +107,15 @@ def _info_categoria(chave: str, df: pd.DataFrame, cor) -> dict:
     }
 
 
+def _texto_ia(caminho: Path) -> str:
+    """Devolve só a parte do resumo escrita pela IA (vazio se não houver)."""
+    texto = caminho.read_text(encoding="utf-8")
+    marcador = "== RESUMO ESCRITO PELA IA"
+    if marcador not in texto:
+        return ""
+    return texto.split(marcador, 1)[1].split("==\n", 1)[-1].strip()
+
+
 def coletar_dados() -> dict:
     cores = _cores()
     with conexao(somente_leitura=True) as con:
@@ -148,6 +157,9 @@ def coletar_dados() -> dict:
         "importacoes": _registos(importacoes.head(50)),
         "historico": _registos(historico),
         "resumo": resumos[-1].read_text(encoding="utf-8") if resumos else "",
+        "resumo_ia": _texto_ia(resumos[-1]) if resumos else "",
+        "titulo": cfg.DASHBOARD.get("titulo", "Painel de Gestão"),
+        "empresa": cfg.DASHBOARD.get("empresa", ""),
     }
 
 

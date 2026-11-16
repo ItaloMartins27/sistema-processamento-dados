@@ -76,15 +76,19 @@ Para usar os seus dados, coloque os arquivos (`.csv`, `.txt`, `.xlsx`, `.json`) 
 
 ## Dashboard
 
-O painel é gerado automaticamente no fim de cada `python main.py` em `saida/dashboard/index.html`. É um único ficheiro HTML que funciona sem internet e mostra:
+O painel foi pensado para **o cliente final**, incluindo quem não tem costume de mexer com tecnologia. Usa linguagem simples, não tem termos técnicos e tem **tudo numa só página**, sem separadores. É gerado automaticamente no fim de cada `python main.py` em `saida/dashboard/index.html`: um único ficheiro HTML que funciona sem internet.
 
-- **Indicadores:** arquivos recebidos, duplicados bloqueados, erros, registos no SQL, outliers e exportações.
-- **Fluxo do sistema:** as 11 etapas com o que passou por cada uma (as desligadas aparecem esbatidas).
-- **Gráficos:** registos por categoria e estado das importações, com tooltip ao passar o rato.
-- **Cartões por categoria:** totais das colunas numéricas, arquivos de origem e outliers.
-- **Explorador:** evolução por data e tabela pesquisável dos dados tratados.
-- **Controle de importação, histórico de auditoria e o último resumo automático.**
-- **Tema claro/escuro:** segue o sistema, com botão para alternar.
+- **Saudação com resumo:** "Boa tarde! 3 ficheiros foram tratados e 15 registos ficaram organizados…"
+- **Números principais clicáveis:** ficheiros recebidos, registos organizados, total em vendas (€), repetidos ignorados e pontos para rever. Cada um leva ao detalhe.
+- **Áreas do negócio:** um cartão por área (Construção, Vendas, Estoque…) com ícone, totais e percentagem. Um clique abre os registos dessa área.
+- **Precisa de atenção:** lista de avisos em linguagem simples (valores fora do normal, registos sem área, ficheiros repetidos ou com erro). Um clique mostra exatamente o que rever.
+- **Os seus dados:** escolher a área, pesquisar, filtrar "só valores fora do normal" e **Descarregar para Excel**.
+- **Atividade recente e resumo** em frases curtas, escritas pela IA quando está ligada.
+- **Guia rápido "Como usar"** com 4 passos, mostrado na primeira visita.
+- **Imprimir / guardar em PDF** e **modo claro/escuro**.
+- **Animações suaves:** botões que sobem e brilham ao passar o rato, cartões que se levantam, números que contam até ao valor e barras que crescem. Respeita a opção "reduzir movimento" do sistema.
+
+O título e o nome da empresa mostrados no topo mudam-se em `config/configuracoes.py` → `DASHBOARD`.
 
 Cada categoria tem sempre a mesma cor: **Construção** laranja/terracota, **Vendas** verde-água, **Estoque** azul e **Outros** cinza. A paleta foi validada para daltonismo.
 

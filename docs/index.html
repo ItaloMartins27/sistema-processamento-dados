@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel de Processamento</title>
+<title>Painel de Gestão</title>
 <style>
 :root {
   color-scheme: light;
@@ -16,323 +16,516 @@
   --grid: #e1e0d9;
   --axis: #c3c2b7;
   --border: rgba(11,11,11,0.10);
+  --brand: #1f2a37;
+  --brand-hover: #2c3a4a;
+  --brand-ink: #ffffff;
   --accent: #eb6834;
   --hero-a: #1f2a37;
   --hero-b: #2c3a4a;
-  --good: #0ca30c; --good-ink: #006300;
-  --warning: #fab219;
-  --serious: #ec835a;
-  --critical: #d03b3b;
-  --shadow: 0 1px 2px rgba(11,11,11,.04), 0 4px 16px rgba(11,11,11,.04);
-  --radius: 14px;
+  --ring: rgba(42,120,214,.45);
+  --good: #0ca30c; --good-ink: #006300; --good-bg: #e8f5e8;
+  --warning: #fab219; --warn-ink: #8a5d00; --warn-bg: #fff6e0;
+  --critical: #d03b3b; --crit-bg: #fdecec;
+  --shadow: 0 1px 2px rgba(11,11,11,.04), 0 4px 16px rgba(11,11,11,.05);
+  --shadow-hover: 0 2px 4px rgba(11,11,11,.06), 0 16px 32px -12px rgba(11,11,11,.22);
+  --radius: 16px;
+  --ease: cubic-bezier(.2,.7,.2,1);
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #242422;
     --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --brand: #f0efec; --brand-hover: #ffffff; --brand-ink: #0b0b0b;
     --accent: #d95926; --hero-a: #151b22; --hero-b: #1d2631;
-    --good-ink: #0ca30c; --shadow: none;
+    --good-ink: #0ca30c; --good-bg: #13260f; --warn-ink: #fab219; --warn-bg: #2a2416; --crit-bg: #2c1717;
+    --shadow: none; --shadow-hover: 0 16px 32px -12px rgba(0,0,0,.7);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #242422;
   --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --brand: #f0efec; --brand-hover: #ffffff; --brand-ink: #0b0b0b;
   --accent: #d95926; --hero-a: #151b22; --hero-b: #1d2631;
-  --good-ink: #0ca30c; --shadow: none;
+  --good-ink: #0ca30c; --good-bg: #13260f; --warn-ink: #fab219; --warn-bg: #2a2416; --crit-bg: #2c1717;
+  --shadow: none; --shadow-hover: 0 16px 32px -12px rgba(0,0,0,.7);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
-  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.sm { width: 16px; height: 16px; }
+.ic.lg { width: 24px; height: 24px; }
+h2 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -.01em; }
+.sub { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+
+/* ---------- Animações ---------- */
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes crescerX { from { transform: scaleX(0); } }
+@keyframes crescerY { from { transform: scaleY(0); } }
+@keyframes brilho { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes pulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(250,178,25,.55); } 50% { box-shadow: 0 0 0 7px rgba(250,178,25,0); } }
+.reveal { animation: subir .55s var(--ease) both; }
+
+/* ---------- Botões ---------- */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 12px; padding: 11px 18px; font: inherit; font-size: 14.5px; font-weight: 600;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, color .2s, border-color .2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(.97); transition-duration: .08s; }
+.btn:focus-visible, .kpi:focus-visible, .area:focus-visible, .chip:focus-visible, .aviso:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.btn .ic { transition: transform .3s var(--ease); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+.btn.primary:hover { background: var(--brand-hover); box-shadow: 0 12px 26px -8px rgba(0,0,0,.4); }
+.btn.primary::after { /* reflexo de luz que atravessa o botão */
+  content: ""; position: absolute; inset: 0; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+}
+.btn.primary:hover::after { animation: brilho .8s var(--ease); }
+.btn.descarregar:hover .ic { transform: translateY(3px); }
+.btn.ghost { background: rgba(255,255,255,.08); color: #f0efec; border: 1px solid rgba(255,255,255,.18); }
+.btn.ghost:hover { background: rgba(255,255,255,.18); box-shadow: 0 10px 22px -10px rgba(0,0,0,.6); }
+.btn.ghost:hover .ic { transform: rotate(-10deg) scale(1.12); }
+.btn.soft { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+.btn.soft:hover { background: var(--surface); box-shadow: var(--shadow-hover); }
+.btn.icon-only { padding: 11px; }
+.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* ---------- Cabeçalho ---------- */
-.hero {
-  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
-  color: #f0efec; padding: 28px 0 76px; position: relative; overflow: hidden;
+.hero { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #f0efec; padding: 26px 0 92px; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; width: 560px; height: 560px; right: -160px; top: -280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(235,104,52,.24), transparent 65%); pointer-events: none;
 }
-.hero::after { /* faixa de "obra" discreta, ligada ao tema construção */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
-  background: repeating-linear-gradient(135deg, var(--accent) 0 14px, transparent 14px 28px);
-  opacity: .85;
-}
-.hero .wrap { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; padding-bottom: 0; }
-.brand { display: flex; gap: 14px; align-items: center; }
-.logo {
-  width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
-}
-.hero h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
-.hero p { margin: 2px 0 0; color: #c3c2b7; font-size: 13px; }
-.hero-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 12px; color: #f0efec;
-}
-.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
-button.pill { cursor: pointer; font: inherit; font-size: 12px; }
-button.pill:hover { background: rgba(255,255,255,.14); }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(135deg, var(--accent) 0 14px, transparent 14px 28px); opacity: .85; }
+.topo { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; position: relative; }
+.brand { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.logo { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); flex: none; }
+.empresa { font-size: 12.5px; color: #c3c2b7; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.hero h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.015em; line-height: 1.2; }
+.atualizado { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; color: #c3c2b7; font-size: 13px; }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.saudacao { position: relative; margin-top: 26px; max-width: 760px; }
+.saudacao strong { display: block; font-size: 22px; font-weight: 650; margin-bottom: 4px; }
+.saudacao span { color: #dcdad3; font-size: 15.5px; }
 
-/* ---------- Cartões ---------- */
-.lift { margin-top: -52px; position: relative; }
-.card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 20px;
-}
-.card h2 { margin: 0 0 2px; font-size: 15px; font-weight: 650; }
-.card .sub { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
-section { margin-top: 20px; }
-.grid { display: grid; gap: 20px; }
+/* ---------- Estrutura ---------- */
+main.wrap { padding-bottom: 48px; }
+.lift { margin-top: -64px; position: relative; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+section { margin-top: 24px; scroll-margin-top: 16px; }
+.grid { display: grid; gap: 22px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 860px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
-.card, .grid > * { min-width: 0; }
-@media (max-width: 560px) { .wrap { padding: 0 16px 40px; } .hero h1 { font-size: 19px; } }
+.g-avisos { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 900px) { .g2, .g-avisos { grid-template-columns: minmax(0, 1fr); } }
+.card, .grid > * { min-width: 0; scroll-margin-top: 16px; }
+.sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* Banner de boas-vindas */
+.banner {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; padding: 14px 18px;
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 14px; box-shadow: var(--shadow);
+}
+.banner p { margin: 0; flex: 1; min-width: 200px; }
+.banner .fechar { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 6px; border-radius: 8px; transition: background .2s, color .2s, transform .2s; }
+.banner .fechar:hover { background: var(--surface-2); color: var(--ink); transform: rotate(90deg); }
 
 /* KPIs */
-.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kpi { padding: 16px 18px; }
-.kpi .label { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
-.kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
-.kpi .foot { color: var(--muted); font-size: 12px; margin-top: 4px; }
-.kpi .foot b { color: var(--good-ink); font-weight: 600; }
-
-/* Fluxo */
-.flow { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 1100px) { .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.step {
-  position: relative; background: var(--surface-2); border-radius: 10px; padding: 12px 10px 10px;
-  border: 1px solid var(--border); min-height: 104px;
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1050px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 18px;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
 }
-.step .n { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
-.step .t { font-size: 12.5px; font-weight: 600; margin-top: 2px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
-.step .c { overflow-wrap: anywhere; font-size: 12px; color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
-.step .bar { position: absolute; left: 10px; right: 10px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--good); }
-.step.off { opacity: .5; }
-.step.off .bar { background: var(--muted); }
-.step.warn .bar { background: var(--warning); }
+.kpi:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: transparent; }
+.kpi:active { transform: translateY(-2px) scale(.98); }
+.kpi .topo-kpi { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-2); font-size: 13.5px; }
+.kpi .bolha { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); transition: transform .3s var(--ease); flex: none; }
+.kpi:hover .bolha { transform: rotate(-8deg) scale(1.1); }
+.kpi .valor { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 10px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .nota { color: var(--muted); font-size: 12.5px; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+.kpi .nota .seta { display: inline-flex; opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; }
+.kpi:hover .nota .seta { opacity: 1; transform: none; }
+.kpi.alerta .bolha { background: var(--warn-bg); color: var(--warn-ink); animation: pulso 2.4s ease-in-out infinite; }
+.kpi.ok .bolha { background: var(--good-bg); color: var(--good-ink); }
+
+/* Áreas do negócio */
+.areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.area {
+  display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  position: relative; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 20px; overflow: hidden;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+}
+.area::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); transition: height .3s var(--ease); }
+.area:hover { transform: translateY(-5px); box-shadow: 0 18px 34px -18px var(--c), var(--shadow-hover); }
+.area:hover::before { height: 7px; }
+.area:active { transform: translateY(-2px) scale(.98); }
+.area[aria-pressed="true"] { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), var(--shadow); }
+.area .cab { display: flex; align-items: center; gap: 12px; }
+.area .icone-area { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: var(--c); transition: transform .3s var(--ease); flex: none; }
+.area:hover .icone-area { transform: scale(1.1) rotate(-6deg); }
+.area .nome { font-weight: 650; font-size: 16px; }
+.area .qtd { color: var(--ink-2); font-size: 13px; }
+.area .num { margin-left: auto; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.area .proporcao { height: 6px; border-radius: 99px; background: var(--surface-2); margin: 16px 0 12px; overflow: hidden; }
+.area .proporcao i { display: block; height: 100%; border-radius: 99px; background: var(--c); transform-origin: left; animation: crescerX .9s var(--ease) both; }
+.area dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13.5px; }
+.area dt { color: var(--ink-2); }
+.area dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.area .ver { margin-top: auto; padding-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 4px; }
+.area .ver .ic { transition: transform .25s var(--ease); }
+.area:hover .ver { color: var(--ink); }
+.area:hover .ver .ic { transform: translateX(5px); }
+
+/* Avisos */
+.avisos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.aviso {
+  width: 100%; display: grid; grid-template-columns: 40px 1fr 20px; gap: 12px; align-items: center; text-align: left;
+  font: inherit; color: inherit; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+button.aviso { cursor: pointer; }
+button.aviso:hover { transform: translateX(5px); box-shadow: var(--shadow-hover); }
+button.aviso:active { transform: translateX(2px) scale(.99); }
+.aviso .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; }
+.aviso.atencao .ico { background: var(--warn-bg); color: var(--warn-ink); }
+.aviso.erro .ico { background: var(--crit-bg); color: var(--critical); }
+.aviso.info .ico { background: var(--surface-2); color: var(--ink-2); }
+.aviso.ok .ico { background: var(--good-bg); color: var(--good-ink); }
+.aviso b { display: block; font-size: 14.5px; }
+.aviso .txt { color: var(--ink-2); font-size: 13px; }
+.aviso .seta { color: var(--muted); display: inline-flex; transition: transform .2s var(--ease), color .2s; }
+button.aviso:hover .seta { transform: translateX(4px); color: var(--ink); }
 
 /* Gráficos */
 .chart { width: 100%; display: block; overflow: visible; }
-.chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chart text { font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; }
 .chart .lbl { fill: var(--ink-2); }
-.chart .val { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .val { fill: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.chart .axis { fill: var(--muted); font-size: 11.5px; }
 .chart .gridline { stroke: var(--grid); stroke-width: 1; }
 .chart .baseline { stroke: var(--axis); stroke-width: 1; }
-.chart .hit { fill: transparent; cursor: default; }
+.chart .hit { fill: transparent; }
 .chart .mark { transition: opacity .15s; }
+.chart .mark-h { transform-box: fill-box; transform-origin: left center; animation: crescerX .8s var(--ease) both; }
+.chart .mark-v { transform-box: fill-box; transform-origin: center bottom; animation: crescerY .7s var(--ease) both; }
+.chart .mark-v.neg { transform-origin: center top; }
 .chart g.dim .mark { opacity: .35; }
 .chart g.dim .on .mark { opacity: 1; }
-.empty { color: var(--muted); font-size: 13px; padding: 24px 0; text-align: center; }
-
-/* Categorias */
-.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.cat { padding: 18px; border-top: 4px solid var(--c); }
-.cat .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.cat .name { font-weight: 650; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-.cat .big { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.cat dl { margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12.5px; }
-.cat dt { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cat dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; flex: none; }
 
 /* Explorador */
-.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .chip {
-  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600;
+  transition: transform .2s var(--ease), background-color .2s, color .2s, box-shadow .2s;
 }
-.chip:hover { background: var(--surface-2); }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.chip .count { color: var(--muted); font-variant-numeric: tabular-nums; }
-.chip[aria-pressed="true"] .count { color: inherit; opacity: .7; }
-.search {
-  margin-left: auto; min-width: 220px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px;
+.chip:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--c); color: #fff; border-color: var(--c); }
+.chip .bola { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.chip[aria-pressed="true"] .bola { background: #fff; }
+.chip .count { opacity: .75; font-variant-numeric: tabular-nums; font-weight: 500; }
+.filtros { display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.pesquisa {
+  flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); transition: border-color .2s, box-shadow .2s, background-color .2s;
 }
-@media (max-width: 640px) { .search { margin-left: 0; width: 100%; } }
+.pesquisa:hover { border-color: var(--axis); }
+.pesquisa:focus-within { border-color: var(--axis); background: var(--surface); box-shadow: 0 0 0 4px var(--ring); }
+.pesquisa input { flex: 1; border: 0; background: none; color: var(--ink); font: inherit; padding: 11px 0; outline: none; min-width: 0; }
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; color: var(--ink-2); user-select: none; position: relative; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .trilho { width: 42px; height: 24px; border-radius: 99px; background: var(--axis); position: relative; transition: background .25s; flex: none; }
+.switch .trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--ease); }
+.switch:hover .trilho::after { transform: scale(1.08); }
+.switch input:checked + .trilho { background: var(--warning); }
+.switch input:checked + .trilho::after { transform: translateX(18px); }
+.switch input:focus-visible + .trilho { outline: 3px solid var(--ring); outline-offset: 2px; }
+.contagem { color: var(--muted); font-size: 13.5px; margin-left: auto; }
+#grafico { margin-bottom: 18px; }
 
-/* Tabelas */
-.table-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--border); border-radius: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--grid); }
-th { position: sticky; top: 0; background: var(--surface-2); color: var(--ink-2); font-weight: 600; z-index: 1; }
+/* Tabela */
+.table-wrap { overflow: auto; max-height: 460px; border: 1px solid var(--border); border-radius: 12px; }
+.table-wrap[hidden] { display: none; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 11px 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+th { position: sticky; top: 0; background: var(--surface-2); color: var(--ink-2); font-weight: 600; font-size: 13px; z-index: 1; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
-tr:hover td { background: var(--surface-2); }
-.badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
-}
-.badge i { font-style: normal; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+tbody tr td { transition: background-color .15s; }
+tbody tr:hover td { background: var(--surface-2); }
+tr.fora td { background: var(--warn-bg); }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+.vazio { text-align: center; color: var(--muted); padding: 28px 12px; }
+.vazio[hidden] { display: none; }
 
-/* Histórico */
-.timeline { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
-.timeline li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
-.timeline .d { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
-.timeline .e { font-weight: 600; font-size: 13px; }
-.timeline .m { color: var(--muted); font-size: 12px; }
-.timeline .x { color: var(--ink-2); font-size: 12px; word-break: break-word; }
+/* Atividade */
+.atividade { list-style: none; margin: 0; padding: 0; }
+.atividade li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--grid); align-items: start; }
+.atividade li:last-child { border-bottom: 0; }
+.atividade .ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.atividade .ico.ok { background: var(--good-bg); color: var(--good-ink); }
+.atividade .ico.atencao { background: var(--warn-bg); color: var(--warn-ink); }
+.atividade .ico.erro { background: var(--crit-bg); color: var(--critical); }
+.atividade b { font-weight: 600; }
+.atividade .quando { color: var(--muted); font-size: 12.5px; }
 
-pre.resumo {
-  margin: 0; white-space: pre-wrap; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: var(--surface-2); border-radius: 10px; padding: 16px; max-height: 420px; overflow: auto; color: var(--ink-2);
-}
-footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 32px; }
-footer code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; color: var(--ink-2); }
+/* Resumo */
+.resumo-texto { font-size: 15px; line-height: 1.7; color: var(--ink-2); white-space: pre-line; margin: 0; }
+.resumo-texto strong { color: var(--ink); }
+.etiqueta-ia { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); padding: 4px 10px; border-radius: 99px; }
+.passos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+@media (max-width: 560px) { .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.passo { background: var(--surface-2); border-radius: 12px; padding: 12px; transition: transform .25s var(--ease); }
+.passo:hover { transform: translateY(-3px); }
+.passo .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.passo b { display: block; font-size: 13.5px; margin-top: 8px; }
+.passo span { font-size: 12.5px; color: var(--ink-2); }
+
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 36px; }
+
+/* Guia (janela) */
+dialog { border: 0; padding: 0; border-radius: 20px; max-width: 560px; width: calc(100% - 32px); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+dialog[open] { animation: subir .35s var(--ease); }
+dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
+.guia { padding: 28px; }
+.guia h2 { font-size: 21px; }
+.guia ol { list-style: none; padding: 0; margin: 20px 0 24px; display: grid; gap: 14px; }
+.guia li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.guia li .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); }
+.guia li b { display: block; }
+.guia li span { color: var(--ink-2); font-size: 14px; }
 
 /* Tooltip */
-#tip {
-  position: fixed; pointer-events: none; z-index: 10; opacity: 0; transition: opacity .12s;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
-  padding: 8px 12px; font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.14); min-width: 140px;
+#tip { position: fixed; pointer-events: none; z-index: 20; opacity: 0; transition: opacity .12s; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.16); min-width: 140px; }
+#tip .h { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+#tip .v { font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+#tip .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+@media (max-width: 620px) {
+  .wrap { padding: 0 16px; }
+  .hero h1 { font-size: 20px; }
+  .saudacao strong { font-size: 19px; }
+  .acoes .btn span { display: none; }
+  .acoes .btn { padding: 11px; }
+  .contagem { margin-left: 0; }
+  .kpi .valor { font-size: 24px; }
+  .kpi.largo { grid-column: 1 / -1; order: -1; }
 }
-#tip .h { color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
-#tip .v { font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  body { background: #fff; }
+  .hero { background: none; color: #000; padding: 0 0 12px; }
+  .hero::before, .hero::after, .acoes, .banner, #tip, .btn, .switch, .chips { display: none !important; }
+  .saudacao span, .empresa, .atualizado { color: #333; }
+  .lift { margin-top: 12px; }
+  .card { box-shadow: none; break-inside: avoid; }
+  .table-wrap { max-height: none; overflow: visible; }
+}
 </style>
-<style id="cores-categorias"></style>
+<style id="cores-areas"></style>
 </head>
 <body>
 <header class="hero">
-  <div class="wrap">
+  <div class="wrap topo">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f0efec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>
-        </svg>
-      </div>
+      <div class="logo" id="logo"></div>
       <div>
-        <h1>Painel de Processamento de Dados</h1>
-        <p id="subtitulo">Importação · Limpeza · Classificação · SQL · IA</p>
+        <div class="empresa" id="empresa"></div>
+        <h1 id="titulo">Painel de Gestão</h1>
+        <div class="atualizado" id="atualizado"></div>
       </div>
     </div>
-    <div class="hero-meta">
-      <span class="pill" id="pill-ia"></span>
-      <span class="pill" id="pill-data"></span>
-      <button class="pill" id="tema" type="button" aria-label="Alternar tema claro/escuro">◐ Tema</button>
+    <div class="acoes">
+      <button class="btn ghost" id="btn-guia" type="button" title="Guia rápido de utilização"></button>
+      <button class="btn ghost" id="btn-imprimir" type="button" title="Imprimir ou guardar em PDF"></button>
+      <button class="btn ghost icon-only" id="btn-tema" type="button" aria-label="Mudar entre modo claro e escuro" title="Modo claro / escuro"></button>
     </div>
   </div>
+  <div class="wrap"><div class="saudacao" id="saudacao"></div></div>
 </header>
 
 <main class="wrap">
-  <div class="lift kpis" id="kpis"></div>
+  <div class="lift">
+    <div class="kpis" id="kpis"></div>
+    <div class="banner reveal" id="banner" hidden>
+      <span id="banner-ico"></span>
+      <p><b>Primeira vez aqui?</b> Veja em 1 minuto como usar este painel.</p>
+      <button class="btn primary" id="banner-guia" type="button">Ver guia rápido</button>
+      <button class="fechar" id="banner-fechar" type="button" aria-label="Fechar aviso"></button>
+    </div>
+  </div>
 
-  <section class="card">
-    <h2>Fluxo do sistema</h2>
-    <p class="sub">As 11 etapas, pela ordem do fluxograma, com o que passou por cada uma.</p>
-    <div class="flow" id="fluxo"></div>
+  <section id="sec-areas">
+    <div class="sec-head"><div><h2>Áreas do negócio</h2><p class="sub">Clique numa área para ver os seus registos.</p></div></div>
+    <div class="areas" id="areas"></div>
+  </section>
+
+  <section class="grid g-avisos">
+    <div class="card" id="sec-avisos">
+      <div class="sec-head"><div><h2>Precisa de atenção</h2><p class="sub">O que vale a pena rever. Clique para ver os detalhes.</p></div></div>
+      <ul class="avisos" id="avisos"></ul>
+    </div>
+    <div class="card">
+      <div class="sec-head"><div><h2>Situação dos ficheiros</h2><p class="sub">O que aconteceu a cada ficheiro recebido.</p></div></div>
+      <div id="graf-situacao"></div>
+    </div>
+  </section>
+
+  <section class="card" id="dados">
+    <div class="sec-head">
+      <div><h2>Os seus dados</h2><p class="sub">Escolha uma área, pesquise e descarregue para Excel.</p></div>
+      <button class="btn primary descarregar" id="btn-descarregar" type="button" title="Guardar a lista abaixo num ficheiro que abre no Excel"></button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="filtros">
+      <label class="pesquisa" id="pesquisa-box"><input id="pesquisa" type="search" placeholder="Pesquisar (produto, cliente, armazém…)" aria-label="Pesquisar nos registos"></label>
+      <label class="switch"><input type="checkbox" id="so-atencao"><span class="trilho"></span>Só valores fora do normal</label>
+      <span class="contagem" id="contagem"></span>
+    </div>
+    <div id="grafico"></div>
+    <div class="table-wrap" id="tabela-box"><table id="tabela"></table></div>
+    <div class="vazio" id="sem-resultados" hidden>Nenhum registo encontrado. <button class="link" id="limpar" type="button">Limpar filtros</button></div>
   </section>
 
   <section class="grid g2">
-    <div class="card">
-      <h2>Registos por categoria</h2>
-      <p class="sub">Linhas tratadas e guardadas no banco SQL.</p>
-      <div id="graf-categorias"></div>
+    <div class="card" id="sec-atividade">
+      <div class="sec-head"><div><h2>Atividade recente</h2><p class="sub">Os últimos acontecimentos, do mais recente para o mais antigo.</p></div></div>
+      <ul class="atividade" id="atividade"></ul>
+      <div style="margin-top:12px"><button class="btn soft" id="btn-mais" type="button" hidden>Ver mais</button></div>
     </div>
     <div class="card">
-      <h2>Estado das importações</h2>
-      <p class="sub">Cada arquivo recebido e o que aconteceu com ele.</p>
-      <div id="graf-status"></div>
+      <div class="sec-head"><div><h2>Resumo</h2><p class="sub">Os pontos principais em poucas palavras.</p></div><span id="etiqueta-ia"></span></div>
+      <p class="resumo-texto" id="resumo"></p>
+      <div class="passos" id="passos"></div>
     </div>
   </section>
 
-  <section class="cats" id="cartoes"></section>
-
-  <section class="card">
-    <h2>Explorar dados tratados</h2>
-    <p class="sub">Escolha uma categoria para ver a evolução e os registos.</p>
-    <div class="toolbar" id="chips"></div>
-    <div id="graf-serie" style="margin-bottom:18px"></div>
-    <div class="toolbar" style="margin-bottom:10px">
-      <span id="info-tabela" class="sub" style="margin:0"></span>
-      <input class="search" id="pesquisa" type="search" placeholder="Pesquisar nos registos…" aria-label="Pesquisar nos registos">
-    </div>
-    <div class="table-wrap"><table id="tabela-dados"></table></div>
-  </section>
-
-  <section class="grid g2">
-    <div class="card">
-      <h2>Controle de importação</h2>
-      <p class="sub">Últimos arquivos recebidos (tabela <code>controle_importacao</code>).</p>
-      <div class="table-wrap"><table id="tabela-importacoes"></table></div>
-    </div>
-    <div class="card">
-      <h2>Histórico e auditoria</h2>
-      <p class="sub">Eventos mais recentes (tabela <code>historico</code>).</p>
-      <ul class="timeline" id="historico"></ul>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Resumo automático</h2>
-    <p class="sub">Último resumo gerado na Etapa 10 (estatísticas locais + IA quando disponível).</p>
-    <pre class="resumo" id="resumo"></pre>
-  </section>
-
-  <footer>Atualizar o painel: <code>python main.py dashboard</code> · gerado automaticamente no fim de cada <code>python main.py</code></footer>
+  <footer id="rodape"></footer>
 </main>
+
+<dialog id="guia" aria-labelledby="guia-titulo">
+  <div class="guia">
+    <h2 id="guia-titulo">Como usar este painel</h2>
+    <p class="sub">Tudo está nesta página — não precisa de abrir mais nada.</p>
+    <ol id="guia-passos"></ol>
+    <button class="btn primary" id="guia-ok" type="button" style="width:100%">Entendi, vamos começar</button>
+  </div>
+</dialog>
 <div id="tip" role="status" aria-live="polite"></div>
 
 <script>
-const DADOS = {"gerado_em": "16/11/2026 15:20", "kpis": {"recebidos": 4, "processados": 3, "duplicados": 1, "erros": 0, "linhas_lidas": 17, "registos": 15, "outliers": 4, "categorias": 4, "exportacoes": 1, "resumos": 1}, "ia": {"disponivel": false, "motivo": "biblioteca 'anthropic' não instalada → pip install anthropic", "modelo": "claude-opus-5-5"}, "etapas_ativas": {"verificar_duplicidade": true, "limpeza": true, "classificacao": true, "armazenamento_sql": true, "exportacao_txt": true, "historico": true, "integracao_ia": true, "dashboard": true}, "categorias": [{"chave": "construcao", "nome": "Construção", "cor": {"claro": "#eb6834", "escuro": "#d95926"}, "total": 5, "outliers": 1, "arquivos": 3, "metricas": [{"coluna": "stock_atual", "soma": 920.0, "media": 460.0}, {"coluna": "valor", "soma": 75.4, "media": 75.4}, {"coluna": "quantidade", "soma": 510.0, "media": 255.0}], "serie": [{"data": "2026-11-10", "valor": 920.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor", "id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total"], "linhas": [{"codigo_produto": "P001", "descricao": "Areia fina", "armazem": "Lousado", "stock_atual": 120.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": "P003", "descricao": "Telha cerâmica", "armazem": "Lousado", "stock_atual": 800.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": "Compra de argamassa para obra", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 75.4, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 1.0, "data_venda": "2026-11-01", "cliente": "Ana Silva", "produto": "Cimento 25kg", "quantidade": 10.0, "valor_total": 1250.0}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 1, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 2.0, "data_venda": "2026-11-02", "cliente": "Bruno Costa", "produto": "Tijolo", "quantidade": 500.0, "valor_total": 890.5}]}, {"chave": "vendas", "nome": "Vendas", "cor": {"claro": "#1baf7a", "escuro": "#199e70"}, "total": 4, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "quantidade", "soma": 7.0, "media": 1.75}, {"coluna": "valor_total", "soma": 98485.9, "media": 24621.475}], "serie": [{"data": "2026-11-03", "valor": -45.0}, {"data": "2026-11-04", "valor": 320.0}, {"data": "2026-11-05", "valor": 210.9}, {"data": "2026-11-06", "valor": 98000.0}], "serie_data": "data_venda", "serie_valor": "valor_total", "colunas": ["id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total", "outlier", "arquivo_origem"], "linhas": [{"id_venda": 3, "data_venda": "2026-11-03", "cliente": "Carla Dias", "produto": "Desconto cliente fiel", "quantidade": 1, "valor_total": -45.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 4, "data_venda": "2026-11-04", "cliente": "Duarte Lopes", "produto": "Fatura serviço", "quantidade": 1, "valor_total": 320.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 5, "data_venda": "2026-11-05", "cliente": "Eva Martins", "produto": "Pedido online", "quantidade": 3, "valor_total": 210.9, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 6, "data_venda": "2026-11-06", "cliente": "Filipe Rocha", "produto": "Pedido grande", "quantidade": 2, "valor_total": 98000.0, "outlier": 1, "arquivo_origem": "vendas_novembro.csv"}]}, {"chave": "estoque", "nome": "Estoque", "cor": {"claro": "#2a78d6", "escuro": "#3987e5"}, "total": 4, "outliers": 1, "arquivos": 2, "metricas": [{"coluna": "stock_atual", "soma": 3505.0, "media": 1168.3333333333333}, {"coluna": "valor", "soma": 12.0, "media": 12.0}], "serie": [{"data": "2026-11-10", "valor": 3445.0}, {"data": "2026-11-11", "valor": 60.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor"], "linhas": [{"codigo_produto": "P002", "descricao": "Lote parafusos", "armazem": "Famalicão", "stock_atual": 3400.0, "data_inventario": "2026-11-10", "outlier": 1, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P004", "descricao": "Tinta branca 5L", "armazem": "Braga", "stock_atual": 45.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P005", "descricao": "Luvas", "armazem": "Braga", "stock_atual": 60.0, "data_inventario": "2026-11-11", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": null, "descricao": "Reposição de prateleira", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 12.0}]}, {"chave": "outros", "nome": "Outros", "cor": {"claro": "#898781", "escuro": "#898781"}, "total": 2, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "valor", "soma": 1200.0, "media": 600.0}], "serie": [], "serie_data": null, "serie_valor": null, "colunas": ["descricao", "valor", "outlier", "arquivo_origem"], "linhas": [{"descricao": "Reunião com equipa de marketing", "valor": 0.0, "outlier": 0, "arquivo_origem": "registos_diversos.json"}, {"descricao": "Licença de software anual", "valor": 1200.0, "outlier": 1, "arquivo_origem": "registos_diversos.json"}]}], "importacoes": [{"id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "duplicado", "linhas_lidas": 0, "linhas_gravadas": 0, "mensagem": "igual à importação nº 3 (vendas_novembro.csv)"}, {"id": 3, "nome_arquivo": "vendas_novembro.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 8, "linhas_gravadas": 6, "mensagem": "ok"}, {"id": 2, "nome_arquivo": "registos_diversos.json", "hash_arquivo": "9c5dfd52cb0920004ce5428d898a3e258f2d64f98d2590bf2011d872ca0bc57b", "tamanho_bytes": 408, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 4, "linhas_gravadas": 4, "mensagem": "ok"}, {"id": 1, "nome_arquivo": "inventario_armazem.xlsx", "hash_arquivo": "f079c14ff28afff098b28a8556b40d3a5af550ebc0c46ba7888682dd05fcd7cb", "tamanho_bytes": 5232, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 5, "linhas_gravadas": 5, "mensagem": "ok"}], "historico": [{"id": 15, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "exportacao_txt", "importacao_id": null, "nome_arquivo": null, "detalhe": "[\"saida/txt/2026-11-16_152039/construcao.txt\", \"saida/txt/2026-11-16_152039/estoque.txt\", \"saida/txt/2026-11-16_152039/outros.txt\", \"saida/txt/2026-11-16_152039/vendas.txt\"]"}, {"id": 14, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "duplicado_nao_processado", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": "{\"hash\": \"8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d\", \"importacao_original\": 3}"}, {"id": 13, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": null}, {"id": 12, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_lidas\": 8, \"linhas_gravadas\": 6}"}, {"id": 11, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"construcao\": 2, \"vendas\": 4}"}, {"id": 10, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_antes\": 8, \"padronizar_colunas\": \"6 nome(s) de coluna padronizados → ['id_venda', 'data_venda', 'cliente', 'produto', 'quantidade', 'valor_total']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"1 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"1 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_venda']\", \"converter_numeros\": \"colunas convertidas para número: ['id_venda', 'quantidade', 'valor_total']\", \"marcar_outliers\": \"2 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 6}"}, {"id": 9, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": null}, {"id": 8, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_lidas\": 4, \"linhas_gravadas\": 4}"}, {"id": 7, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"construcao\": 1, \"estoque\": 1, \"outros\": 2}"}, {"id": 6, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_antes\": 4, \"padronizar_colunas\": \"0 nome(s) de coluna padronizados → ['descricao', 'valor', 'categoria']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: nenhuma\", \"converter_numeros\": \"colunas convertidas para número: ['valor']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 4}"}, {"id": 5, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": null}, {"id": 4, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_lidas\": 5, \"linhas_gravadas\": 5}"}, {"id": 3, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"construcao\": 2, \"estoque\": 3}"}, {"id": 2, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_antes\": 5, \"padronizar_colunas\": \"5 nome(s) de coluna padronizados → ['codigo_produto', 'descricao', 'armazem', 'stock_atual', 'data_inventario']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_inventario']\", \"converter_numeros\": \"colunas convertidas para número: ['stock_atual']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 5}"}, {"id": 1, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": null}], "resumo": "RESUMO AUTOMÁTICO — 16/11/2026 15:20\n\n== ESTATÍSTICAS (local) ==\n### Construção (tabela dados_construcao)\nRegistos: 5 | Arquivos de origem: 3\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P001 (1), P003 (1)\n  descricao: mais frequentes → Areia fina (1), Telha cerâmica (1), Compra de argamassa para obra (1)\n  armazem: mais frequentes → Lousado (2)\n  stock_atual: soma=920.00 | média=460.00 | mediana=460.00 | mín=120.00 | máx=800.00\n  data_inventario: de 2026-11-10 a 2026-11-10\n  valor: soma=75.40 | média=75.40 | mediana=75.40 | mín=75.40 | máx=75.40\n  data_venda: de 2026-11-01 a 2026-11-02\n  cliente: mais frequentes → Ana Silva (1), Bruno Costa (1)\n  produto: mais frequentes → Cimento 25kg (1), Tijolo (1)\n  quantidade: soma=510.00 | média=255.00 | mediana=255.00 | mín=10.00 | máx=500.00\n  valor_total: soma=2,140.50 | média=1,070.25 | mediana=1,070.25 | mín=890.50 | máx=1,250.00\n\n### Estoque (tabela dados_estoque)\nRegistos: 4 | Arquivos de origem: 2\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P002 (1), P004 (1), P005 (1)\n  descricao: mais frequentes → Lote parafusos (1), Tinta branca 5L (1), Luvas (1)\n  armazem: mais frequentes → Braga (2), Famalicão (1)\n  stock_atual: soma=3,505.00 | média=1,168.33 | mediana=60.00 | mín=45.00 | máx=3,400.00\n  data_inventario: de 2026-11-10 a 2026-11-11\n  valor: soma=12.00 | média=12.00 | mediana=12.00 | mín=12.00 | máx=12.00\n\n### Outros (tabela dados_outros)\nRegistos: 2 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  descricao: mais frequentes → Reunião com equipa de marketing (1), Licença de software anual (1)\n  valor: soma=1,200.00 | média=600.00 | mediana=600.00 | mín=0.00 | máx=1,200.00\n\n### Vendas (tabela dados_vendas)\nRegistos: 4 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  data_venda: de 2026-11-03 a 2026-11-06\n  cliente: mais frequentes → Carla Dias (1), Duarte Lopes (1), Eva Martins (1)\n  produto: mais frequentes → Desconto cliente fiel (1), Fatura serviço (1), Pedido online (1)\n  quantidade: soma=7.00 | média=1.75 | mediana=1.50 | mín=1.00 | máx=3.00\n  valor_total: soma=98,485.90 | média=24,621.47 | mediana=265.45 | mín=-45.00 | máx=98,000.00\n"};
+const D = {"gerado_em": "16/11/2026 16:26", "kpis": {"recebidos": 4, "processados": 3, "duplicados": 1, "erros": 0, "linhas_lidas": 17, "registos": 15, "outliers": 4, "categorias": 4, "exportacoes": 1, "resumos": 1}, "ia": {"disponivel": false, "motivo": "biblioteca 'anthropic' não instalada → pip install anthropic", "modelo": "claude-opus-5-5"}, "etapas_ativas": {"verificar_duplicidade": true, "limpeza": true, "classificacao": true, "armazenamento_sql": true, "exportacao_txt": true, "historico": true, "integracao_ia": true, "dashboard": true}, "categorias": [{"chave": "construcao", "nome": "Construção", "cor": {"claro": "#eb6834", "escuro": "#d95926"}, "total": 5, "outliers": 1, "arquivos": 3, "metricas": [{"coluna": "stock_atual", "soma": 920.0, "media": 460.0}, {"coluna": "valor", "soma": 75.4, "media": 75.4}, {"coluna": "quantidade", "soma": 510.0, "media": 255.0}], "serie": [{"data": "2026-11-10", "valor": 920.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor", "id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total"], "linhas": [{"codigo_produto": "P001", "descricao": "Areia fina", "armazem": "Lousado", "stock_atual": 120.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": "P003", "descricao": "Telha cerâmica", "armazem": "Lousado", "stock_atual": 800.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": "Compra de argamassa para obra", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 75.4, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 1.0, "data_venda": "2026-11-01", "cliente": "Ana Silva", "produto": "Cimento 25kg", "quantidade": 10.0, "valor_total": 1250.0}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 1, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 2.0, "data_venda": "2026-11-02", "cliente": "Bruno Costa", "produto": "Tijolo", "quantidade": 500.0, "valor_total": 890.5}]}, {"chave": "vendas", "nome": "Vendas", "cor": {"claro": "#1baf7a", "escuro": "#199e70"}, "total": 4, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "quantidade", "soma": 7.0, "media": 1.75}, {"coluna": "valor_total", "soma": 98485.9, "media": 24621.475}], "serie": [{"data": "2026-11-03", "valor": -45.0}, {"data": "2026-11-04", "valor": 320.0}, {"data": "2026-11-05", "valor": 210.9}, {"data": "2026-11-06", "valor": 98000.0}], "serie_data": "data_venda", "serie_valor": "valor_total", "colunas": ["id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total", "outlier", "arquivo_origem"], "linhas": [{"id_venda": 3, "data_venda": "2026-11-03", "cliente": "Carla Dias", "produto": "Desconto cliente fiel", "quantidade": 1, "valor_total": -45.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 4, "data_venda": "2026-11-04", "cliente": "Duarte Lopes", "produto": "Fatura serviço", "quantidade": 1, "valor_total": 320.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 5, "data_venda": "2026-11-05", "cliente": "Eva Martins", "produto": "Pedido online", "quantidade": 3, "valor_total": 210.9, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 6, "data_venda": "2026-11-06", "cliente": "Filipe Rocha", "produto": "Pedido grande", "quantidade": 2, "valor_total": 98000.0, "outlier": 1, "arquivo_origem": "vendas_novembro.csv"}]}, {"chave": "estoque", "nome": "Estoque", "cor": {"claro": "#2a78d6", "escuro": "#3987e5"}, "total": 4, "outliers": 1, "arquivos": 2, "metricas": [{"coluna": "stock_atual", "soma": 3505.0, "media": 1168.3333333333333}, {"coluna": "valor", "soma": 12.0, "media": 12.0}], "serie": [{"data": "2026-11-10", "valor": 3445.0}, {"data": "2026-11-11", "valor": 60.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor"], "linhas": [{"codigo_produto": "P002", "descricao": "Lote parafusos", "armazem": "Famalicão", "stock_atual": 3400.0, "data_inventario": "2026-11-10", "outlier": 1, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P004", "descricao": "Tinta branca 5L", "armazem": "Braga", "stock_atual": 45.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P005", "descricao": "Luvas", "armazem": "Braga", "stock_atual": 60.0, "data_inventario": "2026-11-11", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": null, "descricao": "Reposição de prateleira", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 12.0}]}, {"chave": "outros", "nome": "Outros", "cor": {"claro": "#898781", "escuro": "#898781"}, "total": 2, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "valor", "soma": 1200.0, "media": 600.0}], "serie": [], "serie_data": null, "serie_valor": null, "colunas": ["descricao", "valor", "outlier", "arquivo_origem"], "linhas": [{"descricao": "Reunião com equipa de marketing", "valor": 0.0, "outlier": 0, "arquivo_origem": "registos_diversos.json"}, {"descricao": "Licença de software anual", "valor": 1200.0, "outlier": 1, "arquivo_origem": "registos_diversos.json"}]}], "importacoes": [{"id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "duplicado", "linhas_lidas": 0, "linhas_gravadas": 0, "mensagem": "igual à importação nº 3 (vendas_novembro.csv)"}, {"id": 3, "nome_arquivo": "vendas_novembro.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 8, "linhas_gravadas": 6, "mensagem": "ok"}, {"id": 2, "nome_arquivo": "registos_diversos.json", "hash_arquivo": "9c5dfd52cb0920004ce5428d898a3e258f2d64f98d2590bf2011d872ca0bc57b", "tamanho_bytes": 408, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 4, "linhas_gravadas": 4, "mensagem": "ok"}, {"id": 1, "nome_arquivo": "inventario_armazem.xlsx", "hash_arquivo": "f079c14ff28afff098b28a8556b40d3a5af550ebc0c46ba7888682dd05fcd7cb", "tamanho_bytes": 5232, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 5, "linhas_gravadas": 5, "mensagem": "ok"}], "historico": [{"id": 15, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "exportacao_txt", "importacao_id": null, "nome_arquivo": null, "detalhe": "[\"saida/txt/2026-11-16_152039/construcao.txt\", \"saida/txt/2026-11-16_152039/estoque.txt\", \"saida/txt/2026-11-16_152039/outros.txt\", \"saida/txt/2026-11-16_152039/vendas.txt\"]"}, {"id": 14, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "duplicado_nao_processado", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": "{\"hash\": \"8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d\", \"importacao_original\": 3}"}, {"id": 13, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": null}, {"id": 12, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_lidas\": 8, \"linhas_gravadas\": 6}"}, {"id": 11, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"construcao\": 2, \"vendas\": 4}"}, {"id": 10, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_antes\": 8, \"padronizar_colunas\": \"6 nome(s) de coluna padronizados → ['id_venda', 'data_venda', 'cliente', 'produto', 'quantidade', 'valor_total']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"1 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"1 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_venda']\", \"converter_numeros\": \"colunas convertidas para número: ['id_venda', 'quantidade', 'valor_total']\", \"marcar_outliers\": \"2 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 6}"}, {"id": 9, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": null}, {"id": 8, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_lidas\": 4, \"linhas_gravadas\": 4}"}, {"id": 7, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"construcao\": 1, \"estoque\": 1, \"outros\": 2}"}, {"id": 6, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_antes\": 4, \"padronizar_colunas\": \"0 nome(s) de coluna padronizados → ['descricao', 'valor', 'categoria']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: nenhuma\", \"converter_numeros\": \"colunas convertidas para número: ['valor']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 4}"}, {"id": 5, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": null}, {"id": 4, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_lidas\": 5, \"linhas_gravadas\": 5}"}, {"id": 3, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"construcao\": 2, \"estoque\": 3}"}, {"id": 2, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_antes\": 5, \"padronizar_colunas\": \"5 nome(s) de coluna padronizados → ['codigo_produto', 'descricao', 'armazem', 'stock_atual', 'data_inventario']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_inventario']\", \"converter_numeros\": \"colunas convertidas para número: ['stock_atual']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 5}"}, {"id": 1, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": null}], "resumo": "RESUMO AUTOMÁTICO — 16/11/2026 15:20\n\n== ESTATÍSTICAS (local) ==\n### Construção (tabela dados_construcao)\nRegistos: 5 | Arquivos de origem: 3\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P001 (1), P003 (1)\n  descricao: mais frequentes → Areia fina (1), Telha cerâmica (1), Compra de argamassa para obra (1)\n  armazem: mais frequentes → Lousado (2)\n  stock_atual: soma=920.00 | média=460.00 | mediana=460.00 | mín=120.00 | máx=800.00\n  data_inventario: de 2026-11-10 a 2026-11-10\n  valor: soma=75.40 | média=75.40 | mediana=75.40 | mín=75.40 | máx=75.40\n  data_venda: de 2026-11-01 a 2026-11-02\n  cliente: mais frequentes → Ana Silva (1), Bruno Costa (1)\n  produto: mais frequentes → Cimento 25kg (1), Tijolo (1)\n  quantidade: soma=510.00 | média=255.00 | mediana=255.00 | mín=10.00 | máx=500.00\n  valor_total: soma=2,140.50 | média=1,070.25 | mediana=1,070.25 | mín=890.50 | máx=1,250.00\n\n### Estoque (tabela dados_estoque)\nRegistos: 4 | Arquivos de origem: 2\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P002 (1), P004 (1), P005 (1)\n  descricao: mais frequentes → Lote parafusos (1), Tinta branca 5L (1), Luvas (1)\n  armazem: mais frequentes → Braga (2), Famalicão (1)\n  stock_atual: soma=3,505.00 | média=1,168.33 | mediana=60.00 | mín=45.00 | máx=3,400.00\n  data_inventario: de 2026-11-10 a 2026-11-11\n  valor: soma=12.00 | média=12.00 | mediana=12.00 | mín=12.00 | máx=12.00\n\n### Outros (tabela dados_outros)\nRegistos: 2 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  descricao: mais frequentes → Reunião com equipa de marketing (1), Licença de software anual (1)\n  valor: soma=1,200.00 | média=600.00 | mediana=600.00 | mín=0.00 | máx=1,200.00\n\n### Vendas (tabela dados_vendas)\nRegistos: 4 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  data_venda: de 2026-11-03 a 2026-11-06\n  cliente: mais frequentes → Carla Dias (1), Duarte Lopes (1), Eva Martins (1)\n  produto: mais frequentes → Desconto cliente fiel (1), Fatura serviço (1), Pedido online (1)\n  quantidade: soma=7.00 | média=1.75 | mediana=1.50 | mín=1.00 | máx=3.00\n  valor_total: soma=98,485.90 | média=24,621.47 | mediana=265.45 | mín=-45.00 | máx=98,000.00\n", "resumo_ia": "", "titulo": "Painel de Gestão", "empresa": ""};
 
-/* ---------------- utilitários ---------------- */
+/* ================= utilitários ================= */
 const $ = (s) => document.querySelector(s);
-const el = (tag, attrs = {}, html = "") => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  if (html) n.innerHTML = html;
-  return n;
-};
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const reduzMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nf0 = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmt = (v) => v == null || v === "" ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? nf0.format(v) : nf2.format(v)) : esc(v));
-const compact = (v) => Math.abs(v) >= 1e6 ? nf2.format(v / 1e6) + " M" : Math.abs(v) >= 1e4 ? nf0.format(v / 1e3) + " mil" : fmt(v);
-const rotulo = (c) => String(c).replace(/_/g, " ").replace(/^./, m => m.toUpperCase());
+const eur = new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" });
+const num = (v) => v == null || v === "" ? "—" : (Number.isInteger(v) ? nf0.format(v) : nf2.format(v));
+const ehMoeda = (c) => /valor|preco|custo|montante|receita|despesa|total/.test(c) && !/quant|qtd/.test(c);
+const fmtCol = (c, v) => (v == null || v === "") ? "—" : typeof v === "number" ? (ehMoeda(c) ? eur.format(v) : num(v)) : esc(v);
+const compacto = (v, moeda) => {
+  const a = Math.abs(v), s = a >= 1e6 ? nf2.format(v / 1e6) + " M" : a >= 1e4 ? nf0.format(v / 1e3) + " mil" : num(v);
+  return moeda ? s + " €" : s;
+};
+const PALAVRAS = { descricao: "descrição", armazem: "armazém", codigo: "código", inventario: "inventário", preco: "preço",
+  numero: "número", observacao: "observação", observacoes: "observações", unitario: "unitário", id: "nº",
+  arquivo: "ficheiro", origem: "de origem", servico: "serviço", localizacao: "localização" };
+const rotulo = (c) => { const t = String(c).split("_").map(w => PALAVRAS[w] ?? w).join(" "); return t.charAt(0).toUpperCase() + t.slice(1); };
 const dataPT = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || ""); return m ? `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` ${m[4]}:${m[5]}` : ""}` : (s || "—"); };
-const SVGNS = "http://www.w3.org/2000/svg";
-const svg = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+const quando = (iso) => {
+  const d = dataPT(iso), hoje = (D.gerado_em || "").slice(0, 10);
+  return d.slice(0, 10) === hoje ? `Hoje, ${d.slice(11)}` : d.replace(" ", " às ");
+};
+const plural = (n, um, varios) => `${nf0.format(n)} ${n === 1 ? um : varios}`;
 
-/* status: cor reservada + ícone + texto (nunca só cor) */
-const STATUS = {
-  processado: { cor: "var(--good)", icone: "✔", nome: "Processado" },
-  duplicado: { cor: "var(--warning)", icone: "⧉", nome: "Duplicado (bloqueado)" },
-  erro: { cor: "var(--critical)", icone: "✖", nome: "Erro" },
-  recebido: { cor: "var(--muted)", icone: "…", nome: "Recebido" },
+/* ícones (traço simples) */
+const ICONES = {
+  ficheiro: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  camadas: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  euro: '<path d="M18 6.5A7 7 0 1 0 18 17.5"/><path d="M4 10h9M4 14h9"/>',
+  copia: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  alerta: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/>',
+  erro: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  capacete: '<path d="M3 18h18"/><path d="M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M10 8.5V5.5h4v3"/>',
+  carrinho: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 12h11.2l2-8.5H6.4"/>',
+  caixa: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
+  pasta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  descarregar: '<path d="M12 4v11"/><path d="M7 10.5l5 5 5-5"/><path d="M5 20h14"/>',
+  imprimir: '<path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5"/><path d="M12 17v.01"/>',
+  lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
+  lupa: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  brilho: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  seta: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  grafico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  ola: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5a1.5 1.5 0 0 1 3 0v1"/><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.6a1.5 1.5 0 0 1 2.3-1.9L8 14"/>',
 };
-const EVENTOS = {
-  recebido: "var(--muted)", limpeza: "#2a78d6", classificacao: "#2a78d6", processado: "var(--good)",
-  duplicado_nao_processado: "var(--warning)", erro: "var(--critical)", exportacao_txt: "#1baf7a", classificacao_ia: "#6250d6",
-};
-const NOMES_EVENTO = {
-  recebido: "Arquivo recebido", limpeza: "Limpeza concluída", classificacao: "Classificação", processado: "Processado com sucesso",
-  duplicado_nao_processado: "Duplicado — não processado", erro: "Erro", exportacao_txt: "Exportação TXT", classificacao_ia: "Classificação por IA",
-};
+const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+const ICONE_AREA = { construcao: "capacete", vendas: "carrinho", estoque: "caixa", outros: "pasta" };
 
-/* cores das categorias como variáveis CSS (claro/escuro) */
-function aplicarCores() {
-  let claro = "", escuro = "";
-  for (const c of DADOS.categorias) {
-    claro += `--c-${c.chave}:${c.cor.claro};`;
-    escuro += `--c-${c.chave}:${c.cor.escuro};`;
-  }
-  $("#cores-categorias").textContent =
-    `:root{${claro}} @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){${escuro}}} :root[data-theme="dark"]{${escuro}}`;
+/* números a contar de 0 até ao valor */
+function contar(elemento, alvo, formatar) {
+  if (reduzMovimento || !alvo) { elemento.textContent = formatar(alvo || 0); return; }
+  const t0 = performance.now(), dur = 900;
+  const passo = (t) => {
+    const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+    elemento.textContent = formatar(p < 1 ? (Number.isInteger(alvo) ? Math.round(alvo * e) : alvo * e) : alvo);
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
 }
 
-/* ---------------- tooltip ---------------- */
+/* cores das áreas como variáveis CSS (claro/escuro) */
+function aplicarCores() {
+  let c = "", e = "";
+  for (const a of D.categorias) { c += `--c-${a.chave}:${a.cor.claro};`; e += `--c-${a.chave}:${a.cor.escuro};`; }
+  $("#cores-areas").textContent = `:root{${c}} @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){${e}}} :root[data-theme="dark"]{${e}}`;
+}
+
+/* ================= estado ================= */
+const estado = { area: null, termo: "", soAtencao: false, maisAtividade: false };
+const area = (chave) => D.categorias.find(a => a.chave === chave);
+const totalRegistos = () => D.categorias.reduce((s, a) => s + a.total, 0);
+
+function irPara(id) { document.getElementById(id).scrollIntoView({ behavior: reduzMovimento ? "auto" : "smooth", block: "start" }); }
+function abrirArea(chave, soAtencao = false) {
+  estado.area = chave; estado.soAtencao = soAtencao; estado.termo = "";
+  $("#pesquisa").value = ""; $("#so-atencao").checked = soAtencao;
+  renderAreas(false); renderChips(); renderExplorador();
+  irPara("dados");
+}
+
+/* ================= tooltip ================= */
 const tip = $("#tip");
-function mostrarTip(ev, cabecalho, valor, cor) {
-  tip.innerHTML = `<div class="h">${cor ? `<span class="swatch" style="--c:${cor}"></span>` : ""}${cabecalho}</div><div class="v">${valor}</div>`;
+function mostrarTip(ev, cab, val, cor) {
+  tip.innerHTML = `<div class="h">${cor ? `<span class="sw" style="background:${cor}"></span>` : ""}${cab}</div><div class="v">${val}</div>`;
   tip.style.opacity = 1;
   const r = tip.getBoundingClientRect();
   let x = ev.clientX + 14, y = ev.clientY - r.height - 10;
@@ -341,59 +534,50 @@ function mostrarTip(ev, cabecalho, valor, cor) {
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
 const esconderTip = () => (tip.style.opacity = 0);
+const SVGNS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 
-/* ---------------- barras horizontais ---------------- */
+/* ================= gráficos ================= */
 function barrasH(alvo, itens) {
   alvo.innerHTML = "";
-  if (!itens.length) { alvo.innerHTML = `<div class="empty">Ainda sem dados — execute <code>python main.py</code>.</div>`; return; }
-  const W = Math.max(alvo.clientWidth, 280), linha = 34, barra = 18, esq = 150, dir = 64;
-  const H = itens.length * linha + 6;
-  const max = Math.max(...itens.map(i => i.valor), 1);
-  const largura = W - esq - dir;
-  const s = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
-    "aria-label": itens.map(i => `${i.nome}: ${i.valor}`).join(", ") });
+  if (!itens.length) { alvo.innerHTML = `<div class="vazio">Ainda não chegou nenhum ficheiro.</div>`; return; }
+  const W = Math.max(alvo.clientWidth, 260), linha = 44, barra = 22, esq = Math.min(180, W * 0.45), dir = 44;
+  const H = itens.length * linha + 4, max = Math.max(...itens.map(i => i.valor), 1), larg = W - esq - dir;
+  const s = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": itens.map(i => `${i.nome}: ${i.valor}`).join(", ") });
   s.append(svg("line", { class: "baseline", x1: esq, x2: esq, y1: 0, y2: H }));
   const grupo = svg("g");
   itens.forEach((it, k) => {
-    const y = k * linha + (linha - barra) / 2;
-    const w = Math.max((it.valor / max) * largura, it.valor > 0 ? 3 : 0);
+    const y = k * linha + (linha - barra) / 2, w = Math.max((it.valor / max) * larg, it.valor > 0 ? 3 : 0), r = Math.min(4, w);
     const g = svg("g");
-    const t = svg("text", { class: "lbl", x: esq - 12, y: y + barra / 2 + 4, "text-anchor": "end" });
-    t.textContent = (it.icone ? it.icone + " " : "") + it.nome; g.append(t);
-    if (w > 0) {
-      const r = Math.min(4, w);
-      g.append(svg("path", { class: "mark", style: `fill:${it.cor}`,
-        d: `M${esq},${y} H${esq + w - r} Q${esq + w},${y} ${esq + w},${y + r} V${y + barra - r} Q${esq + w},${y + barra} ${esq + w - r},${y + barra} H${esq} Z` }));
-    }
-    const v = svg("text", { class: "val", x: esq + w + 8, y: y + barra / 2 + 4 }); v.textContent = fmt(it.valor); g.append(v);
+    const t = svg("text", { class: "lbl", x: esq - 12, y: y + barra / 2 + 4.5, "text-anchor": "end" }); t.textContent = it.nome; g.append(t);
+    if (w > 0) g.append(svg("path", { class: "mark mark-h", style: `fill:${it.cor};animation-delay:${k * 90}ms`,
+      d: `M${esq},${y} H${esq + w - r} Q${esq + w},${y} ${esq + w},${y + r} V${y + barra - r} Q${esq + w},${y + barra} ${esq + w - r},${y + barra} H${esq} Z` }));
+    const v = svg("text", { class: "val", x: esq + w + 8, y: y + barra / 2 + 4.5 }); v.textContent = num(it.valor); g.append(v);
     const hit = svg("rect", { class: "hit", x: 0, y: k * linha, width: W, height: linha });
-    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, it.nome, `${fmt(it.valor)} ${it.unidade || ""}`, it.cor); });
+    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, it.nome, `${num(it.valor)} ${it.unidade || ""}`, it.cor); });
     hit.addEventListener("mouseleave", () => { grupo.classList.remove("dim"); g.classList.remove("on"); esconderTip(); });
     g.append(hit); grupo.append(g);
   });
   s.append(grupo); alvo.append(s);
 }
 
-/* ---------------- colunas (série por data) ---------------- */
-function colunas(alvo, pontos, cor, titulo, nomeValor) {
+function colunas(alvo, pontos, cor, titulo, nomeValor, moeda) {
   alvo.innerHTML = "";
-  if (!pontos.length) { alvo.innerHTML = `<div class="empty">Esta categoria não tem coluna de data para mostrar a evolução.</div>`; return; }
-  const W = Math.max(alvo.clientWidth, 300), H = 220, top = 28, bot = 28, esq = 56, dir = 8;
-  const vals = pontos.map(p => p.valor);
-  const max = Math.max(0, ...vals), min = Math.min(0, ...vals);
-  const passo = (() => { const bruto = (max - min || 1) / 4, p = 10 ** Math.floor(Math.log10(bruto)), n = bruto / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; })();
+  if (!pontos.length) return;
+  const W = Math.max(alvo.clientWidth, 280), H = 210, top = 30, bot = 26, esq = 70, dir = 6;
+  const vals = pontos.map(p => p.valor), max = Math.max(0, ...vals), min = Math.min(0, ...vals);
+  const passo = (() => { const b = (max - min || 1) / 4, p = 10 ** Math.floor(Math.log10(b)), n = b / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; })();
   const yMax = Math.ceil(max / passo) * passo, yMin = Math.floor(min / passo) * passo;
   const yS = v => top + (yMax - v) / ((yMax - yMin) || 1) * (H - top - bot);
   const s = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": titulo });
-  const tt = svg("text", { class: "lbl", x: 0, y: 12 }); tt.textContent = titulo; s.append(tt);
+  const tt = svg("text", { class: "lbl", x: 0, y: 14, style: "font-weight:600" }); tt.textContent = titulo; s.append(tt);
   for (let v = yMin; v <= yMax + 1e-9; v += passo) {
     const y = yS(v);
-    s.append(svg("line", { class: v === 0 ? "baseline" : "gridline", x1: esq, x2: W - dir, y1: y, y2: y }));
-    const t = svg("text", { class: "axis", x: esq - 8, y: y + 4, "text-anchor": "end" }); t.textContent = compact(v); s.append(t);
+    s.append(svg("line", { class: Math.abs(v) < 1e-9 ? "baseline" : "gridline", x1: esq, x2: W - dir, y1: y, y2: y }));
+    const t = svg("text", { class: "axis", x: esq - 8, y: y + 4, "text-anchor": "end" }); t.textContent = compacto(v, moeda); s.append(t);
   }
-  const banda = (W - esq - dir) / pontos.length, larg = Math.min(44, banda * 0.62), gap = 2;
-  const grupo = svg("g");
-  const cada = Math.ceil(pontos.length / Math.max(1, Math.floor((W - esq) / 70)));
+  const banda = (W - esq - dir) / pontos.length, larg = Math.min(46, banda * 0.62), grupo = svg("g");
+  const cada = Math.ceil(pontos.length / Math.max(1, Math.floor((W - esq) / 64)));
   pontos.forEach((p, k) => {
     const x = esq + k * banda + (banda - larg) / 2, y0 = yS(0), y1 = yS(p.valor), r = Math.min(4, Math.abs(y1 - y0));
     const g = svg("g");
@@ -401,165 +585,286 @@ function colunas(alvo, pontos, cor, titulo, nomeValor) {
       const d = p.valor > 0
         ? `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + larg - r} Q${x + larg},${y1} ${x + larg},${y1 + r} V${y0} Z`
         : `M${x},${y0} V${y1 - r} Q${x},${y1} ${x + r},${y1} H${x + larg - r} Q${x + larg},${y1} ${x + larg},${y1 - r} V${y0} Z`;
-      g.append(svg("path", { class: "mark", d, style: `fill:${cor}` }));
+      g.append(svg("path", { class: `mark mark-v${p.valor < 0 ? " neg" : ""}`, d, style: `fill:${cor};animation-delay:${k * 60}ms` }));
     }
-    if (k % cada === 0) {
-      const t = svg("text", { class: "axis", x: x + larg / 2, y: H - 8, "text-anchor": "middle" }); t.textContent = dataPT(p.data).slice(0, 5); g.append(t);
-    }
-    const hit = svg("rect", { class: "hit", x: esq + k * banda + gap / 2, y: top, width: banda - gap, height: H - top - bot });
-    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, dataPT(p.data), `${fmt(p.valor)} <span style="color:var(--muted);font-weight:400;font-size:12px">${esc(nomeValor)}</span>`, cor); });
+    if (k % cada === 0) { const t = svg("text", { class: "axis", x: x + larg / 2, y: H - 6, "text-anchor": "middle" }); t.textContent = dataPT(p.data).slice(0, 5); g.append(t); }
+    const hit = svg("rect", { class: "hit", x: esq + k * banda + 1, y: top, width: Math.max(banda - 2, 1), height: H - top - bot });
+    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, dataPT(p.data), moeda ? eur.format(p.valor) : `${num(p.valor)} ${esc(nomeValor)}`, cor); });
     hit.addEventListener("mouseleave", () => { grupo.classList.remove("dim"); g.classList.remove("on"); esconderTip(); });
     g.append(hit); grupo.append(g);
   });
   s.append(grupo); alvo.append(s);
 }
 
-/* ---------------- secções ---------------- */
+/* ================= secções ================= */
+function renderCabecalho() {
+  const titulo = D.titulo || "Painel de Gestão", quandoAtualizado = (D.gerado_em || "").replace(" ", " às ");
+  $("#logo").innerHTML = ic("camadas", "lg");
+  $("#titulo").textContent = titulo;
+  document.title = titulo;
+  $("#empresa").textContent = D.empresa || "";
+  $("#atualizado").innerHTML = `${ic("relogio", "sm")} Dados atualizados em ${esc(quandoAtualizado)}`;
+  $("#btn-guia").innerHTML = `${ic("ajuda")}<span>Como usar</span>`;
+  $("#btn-imprimir").innerHTML = `${ic("imprimir")}<span>Imprimir</span>`;
+  $("#btn-descarregar").innerHTML = `${ic("descarregar")}Descarregar para Excel`;
+  $("#pesquisa-box").insertAdjacentHTML("afterbegin", ic("lupa", "sm"));
+  $("#banner-ico").innerHTML = ic("ola", "lg");
+  $("#banner-fechar").innerHTML = ic("fechar");
+  atualizarIconeTema();
+
+  const k = D.kpis, h = new Date().getHours();
+  const ola = h < 12 ? "Bom dia!" : h < 20 ? "Boa tarde!" : "Boa noite!";
+  let frase;
+  if (!k.recebidos) frase = "Ainda não chegou nenhum ficheiro. Assim que chegarem, o resumo aparece aqui.";
+  else {
+    frase = `${plural(k.processados, "ficheiro foi tratado", "ficheiros foram tratados")} e ${plural(k.registos, "registo ficou organizado", "registos ficaram organizados")} por área.`;
+    const atencao = k.outliers + k.erros;
+    frase += atencao ? ` Há ${plural(atencao, "ponto", "pontos")} para rever.` : " Está tudo em ordem.";
+  }
+  $("#saudacao").innerHTML = `<strong>${ola}</strong><span>${esc(frase)}</span>`;
+  $("#rodape").textContent = `${titulo} · dados atualizados em ${quandoAtualizado}`;
+}
+
 function renderKPIs() {
-  const k = DADOS.kpis;
-  const taxa = k.recebidos ? Math.round(k.processados / k.recebidos * 100) : 0;
+  const k = D.kpis, vendas = area("vendas");
+  const mVenda = vendas && vendas.metricas.find(m => ehMoeda(m.coluna));
+  const atencao = k.outliers + k.erros;
   const cartoes = [
-    ["Arquivos recebidos", k.recebidos, `${k.processados} processados · ${taxa}%`],
-    ["Duplicados bloqueados", k.duplicados, "detetados pelo hash"],
-    ["Erros", k.erros, k.erros ? "ver pasta dados/erros" : "nenhuma falha"],
-    ["Registos no SQL", k.registos, `de ${nf0.format(k.linhas_lidas)} linhas lidas`],
-    ["Outliers marcados", k.outliers, "método IQR, mantidos"],
-    ["Exportações TXT", k.exportacoes, `${k.resumos} resumo(s) gerado(s)`],
+    { ico: "ficheiro", titulo: "Ficheiros recebidos", valor: k.recebidos, nota: `${nf0.format(k.processados)} tratados com sucesso`, ir: () => irPara("sec-atividade") },
+    { ico: "camadas", titulo: "Registos organizados", valor: k.registos, nota: `em ${plural(D.categorias.length, "área", "áreas")}`, ir: () => irPara("dados") },
+    mVenda
+      ? { ico: "euro", titulo: "Total em vendas", valor: mVenda.soma, moeda: true, nota: "ver vendas", ir: () => abrirArea("vendas"), cls: "largo" }
+      : { ico: "grafico", titulo: "Áreas do negócio", valor: D.categorias.length, nota: "ver áreas", ir: () => irPara("sec-areas") },
+    { ico: "copia", titulo: "Repetidos ignorados", valor: k.duplicados, nota: k.duplicados ? "não foram duplicados" : "nenhum repetido", ir: () => irPara("sec-atividade"), cls: "ok" },
+    { ico: "alerta", titulo: "Para rever", valor: atencao, nota: atencao ? "ver avisos" : "tudo em ordem", ir: () => irPara("sec-avisos"), cls: atencao ? "alerta" : "ok" },
   ];
-  $("#kpis").innerHTML = cartoes.map(([l, v, f]) =>
-    `<div class="card kpi"><div class="label">${l}</div><div class="value">${fmt(v)}</div><div class="foot">${f}</div></div>`).join("");
+  const box = $("#kpis"); box.innerHTML = "";
+  cartoes.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = `card kpi reveal ${c.cls || ""}`; b.style.animationDelay = `${i * 70}ms`;
+    b.innerHTML = `<div class="topo-kpi"><span>${c.titulo}</span><span class="bolha">${ic(c.ico)}</span></div>
+      <div class="valor">0</div><div class="nota">${esc(c.nota)} <span class="seta">${ic("seta", "sm")}</span></div>`;
+    b.addEventListener("click", c.ir);
+    box.append(b);
+    contar(b.querySelector(".valor"), c.valor, v => c.moeda ? eur.format(v) : nf0.format(v));
+  });
 }
 
-function renderFluxo() {
-  const k = DADOS.kpis, a = DADOS.etapas_ativas;
-  const nCat = DADOS.categorias.map(c => c.nome).join(" · ") || "—";
-  const etapas = [
-    ["Pasta de entrada", `${k.recebidos} arquivo(s)`, true],
-    ["Controle de importação", `${k.recebidos} registo(s)`, true],
-    ["Duplicidade (hash)", `${k.duplicados} bloqueado(s)`, a.verificar_duplicidade, k.duplicados > 0],
-    ["Python / Power Query", `${nf0.format(k.linhas_lidas)} linhas lidas`, true],
-    ["Tratamento e limpeza", `${nf0.format(Math.max(k.linhas_lidas - k.registos, 0))} removidas`, a.limpeza],
-    ["Classificação", `${k.categorias} categorias`, a.classificacao],
-    ["Banco SQL", `${nf0.format(k.registos)} registos`, a.armazenamento_sql],
-    ["Exportação TXT", `${k.exportacoes} gerada(s)`, a.exportacao_txt],
-    ["Histórico", `${DADOS.historico.length}+ eventos`, a.historico],
-    ["Inteligência Artificial", DADOS.ia.disponivel ? "ligada" : "modo local", a.integracao_ia, !DADOS.ia.disponivel],
-    ["Dashboard", "este painel", a.dashboard !== false],
-  ];
-  $("#fluxo").innerHTML = etapas.map(([t, c, ativo, aviso], i) =>
-    `<div class="step ${ativo === false ? "off" : aviso ? "warn" : ""}" title="${ativo === false ? "Etapa desligada na configuração" : ""}">
-       <div class="bar"></div><div class="n">ETAPA ${i + 1}</div><div class="t">${t}</div>
-       <div class="c">${ativo === false ? "desligada" : c}</div></div>`).join("");
-  $("#subtitulo").textContent = `Importação · Limpeza · ${nCat} · SQL · IA`;
-}
-
-function renderGraficos() {
-  barrasH($("#graf-categorias"), DADOS.categorias.map(c => ({ nome: c.nome, valor: c.total, cor: `var(--c-${c.chave})`, unidade: "registos" })));
-  const cont = {};
-  DADOS.importacoes.forEach(i => (cont[i.status] = (cont[i.status] || 0) + 1));
-  barrasH($("#graf-status"), Object.keys(STATUS).filter(s => cont[s]).map(s => ({
-    nome: STATUS[s].nome, icone: STATUS[s].icone, valor: cont[s], cor: STATUS[s].cor, unidade: "arquivo(s)" })));
-}
-
-function renderCartoes() {
-  $("#cartoes").innerHTML = DADOS.categorias.map(c => `
-    <div class="card cat" style="--c:var(--c-${c.chave})">
-      <div class="head"><div class="name"><span class="swatch"></span>${esc(c.nome)}</div><div class="big">${fmt(c.total)}</div></div>
-      <dl>
-        ${c.metricas.map(m => `<dt title="${esc(rotulo(m.coluna))}">Σ ${esc(rotulo(m.coluna))}</dt><dd>${fmt(m.soma)}</dd>`).join("")}
-        <dt>Arquivos de origem</dt><dd>${c.arquivos}</dd>
-        <dt>Outliers</dt><dd>${c.outliers ? "⚠ " + c.outliers : "0"}</dd>
-      </dl>
-    </div>`).join("");
-}
-
-let catAtual = null;
-function renderChips() {
-  const box = $("#chips");
-  box.innerHTML = "";
-  DADOS.categorias.forEach(c => {
-    const b = el("button", { class: "chip", type: "button", "aria-pressed": c.chave === catAtual }, `<span class="swatch" style="--c:var(--c-${c.chave})"></span>${esc(c.nome)} <span class="count">${c.total}</span>`);
-    b.addEventListener("click", () => { catAtual = c.chave; renderChips(); renderExplorador(); });
+function renderAreas(animar = true) {
+  const total = totalRegistos() || 1;
+  const box = $("#areas"); box.innerHTML = "";
+  D.categorias.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = `card area${animar ? " reveal" : ""}`;
+    b.style.cssText = `--c:var(--c-${a.chave});animation-delay:${i * 80}ms`;
+    b.setAttribute("aria-pressed", a.chave === estado.area);
+    const metricas = [...a.metricas].sort((x, y) => ehMoeda(y.coluna) - ehMoeda(x.coluna)).slice(0, 2);
+    b.innerHTML = `
+      <div class="cab"><span class="icone-area">${ic(ICONE_AREA[a.chave] || "pasta")}</span>
+        <div><div class="nome">${esc(a.nome)}</div><div class="qtd">${Math.round(a.total / total * 100)}% dos registos</div></div>
+        <span class="num">${nf0.format(a.total)}</span></div>
+      <div class="proporcao"><i style="width:${a.total / total * 100}%${animar ? "" : ";animation:none"}"></i></div>
+      <dl>${metricas.map(m => `<dt>${esc(rotulo(m.coluna))}</dt><dd>${ehMoeda(m.coluna) ? eur.format(m.soma) : num(m.soma)}</dd>`).join("")}
+        ${a.outliers ? `<dt>Fora do normal</dt><dd>⚠ ${a.outliers}</dd>` : ""}</dl>
+      <div class="ver">Ver registos ${ic("seta", "sm")}</div>`;
+    b.addEventListener("click", () => abrirArea(a.chave));
     box.append(b);
   });
 }
 
+function renderAvisos() {
+  const itens = [];
+  D.importacoes.filter(i => i.status === "erro").forEach(i => itens.push({ tipo: "erro", ico: "erro",
+    titulo: `Não foi possível ler “${i.nome_arquivo}”`, texto: "Verifique se o ficheiro está completo e no formato certo (Excel, CSV ou TXT).", ir: () => irPara("sec-atividade") }));
+  D.categorias.filter(a => a.outliers).forEach(a => itens.push({ tipo: "atencao", ico: "alerta",
+    titulo: `${plural(a.outliers, "valor fora do normal", "valores fora do normal")} em ${a.nome}`, texto: "Pode ser um erro de digitação ou um caso especial. Clique para ver.", ir: () => abrirArea(a.chave, true) }));
+  const outros = area("outros");
+  if (outros && outros.total) itens.push({ tipo: "info", ico: "pasta",
+    titulo: plural(outros.total, "registo sem área definida", "registos sem área definida"), texto: "Não foi possível saber a que área pertencem. Clique para rever.", ir: () => abrirArea("outros") });
+  const dup = D.kpis.duplicados;
+  if (dup) itens.push({ tipo: "ok", ico: "copia",
+    titulo: plural(dup, "ficheiro repetido foi ignorado", "ficheiros repetidos foram ignorados"), texto: "Já tinham sido recebidos antes — os dados não foram duplicados.", ir: () => irPara("sec-atividade") });
+  if (!itens.some(i => i.tipo === "erro" || i.tipo === "atencao"))
+    itens.unshift({ tipo: "ok", ico: "ok", titulo: "Tudo em ordem", texto: "Não há erros nem valores estranhos para rever." });
+
+  const ul = $("#avisos"); ul.innerHTML = "";
+  itens.forEach((it, i) => {
+    const li = document.createElement("li"); li.className = "reveal"; li.style.animationDelay = `${i * 60}ms`;
+    const el = document.createElement(it.ir ? "button" : "div");
+    if (it.ir) { el.type = "button"; el.addEventListener("click", it.ir); }
+    el.className = `aviso ${it.tipo}`;
+    el.innerHTML = `<span class="ico">${ic(it.ico)}</span><span><b>${esc(it.titulo)}</b><span class="txt">${esc(it.texto)}</span></span>${it.ir ? `<span class="seta">${ic("seta", "sm")}</span>` : "<span></span>"}`;
+    li.append(el); ul.append(li);
+  });
+}
+
+const SITUACAO = {
+  processado: { nome: "Tratados com sucesso", cor: "var(--good)" },
+  duplicado: { nome: "Repetidos (ignorados)", cor: "var(--warning)" },
+  erro: { nome: "Com erro", cor: "var(--critical)" },
+};
+function renderSituacao() {
+  const cont = {};
+  D.importacoes.forEach(i => (cont[i.status] = (cont[i.status] || 0) + 1));
+  barrasH($("#graf-situacao"), Object.keys(SITUACAO).filter(s => cont[s]).map(s => ({ nome: SITUACAO[s].nome, valor: cont[s], cor: SITUACAO[s].cor, unidade: "ficheiro(s)" })));
+}
+
+function renderChips() {
+  const box = $("#chips"); box.innerHTML = "";
+  D.categorias.forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.style.setProperty("--c", `var(--c-${a.chave})`);
+    b.setAttribute("aria-pressed", a.chave === estado.area);
+    b.innerHTML = `<span class="bola"></span>${esc(a.nome)} <span class="count">${nf0.format(a.total)}</span>`;
+    b.addEventListener("click", () => { estado.area = a.chave; renderChips(); renderAreas(false); renderExplorador(); });
+    box.append(b);
+  });
+}
+
+function linhasFiltradas(a) {
+  const termo = estado.termo.trim().toLowerCase();
+  return a.linhas.filter(l =>
+    (!estado.soAtencao || l.outlier) &&
+    (!termo || Object.values(l).some(v => String(v ?? "").toLowerCase().includes(termo))));
+}
+function colunasVisiveis(a, linhas) {
+  // esconde colunas vazias nas linhas visíveis; "outlier" vai para o fim como "Atenção"
+  const cheia = (c) => linhas.some(l => l[c] != null && l[c] !== "");
+  const cols = a.colunas.filter(c => c !== "outlier" && c !== "arquivo_origem" && cheia(c));
+  if (a.colunas.includes("arquivo_origem")) cols.push("arquivo_origem");
+  if (linhas.some(l => l.outlier)) cols.push("outlier");
+  return cols;
+}
+
 function renderExplorador() {
-  const c = DADOS.categorias.find(x => x.chave === catAtual);
-  if (!c) { $("#graf-serie").innerHTML = `<div class="empty">Ainda sem dados tratados.</div>`; return; }
-  const titulo = c.serie_valor ? `${rotulo(c.serie_valor)} por ${rotulo(c.serie_data).toLowerCase()}` : `Registos por ${rotulo(c.serie_data || "data").toLowerCase()}`;
-  colunas($("#graf-serie"), c.serie, `var(--c-${c.chave})`, titulo, c.serie_valor ? rotulo(c.serie_valor) : "registos");
+  const a = area(estado.area);
+  if (!a) { $("#tabela").innerHTML = ""; $("#grafico").innerHTML = `<div class="vazio">Ainda não há dados.</div>`; return; }
+  const moeda = !!(a.serie_valor && ehMoeda(a.serie_valor));
+  const titulo = a.serie_valor ? `${rotulo(a.serie_valor)} por dia` : "Registos por dia";
+  colunas($("#grafico"), a.serie, `var(--c-${a.chave})`, titulo, a.serie_valor ? rotulo(a.serie_valor).toLowerCase() : "registos", moeda);
   renderTabela();
 }
 
 function renderTabela() {
-  const c = DADOS.categorias.find(x => x.chave === catAtual);
-  if (!c) return;
-  const termo = $("#pesquisa").value.trim().toLowerCase();
-  const linhas = termo ? c.linhas.filter(l => Object.values(l).some(v => String(v ?? "").toLowerCase().includes(termo))) : c.linhas;
-  const cols = c.colunas;
-  $("#info-tabela").textContent = `${linhas.length} de ${c.total} registo(s) — ${c.nome}`;
-  $("#tabela-dados").innerHTML =
-    `<thead><tr>${cols.map(k => `<th>${esc(rotulo(k))}</th>`).join("")}</tr></thead>
-     <tbody>${linhas.map(l => `<tr>${cols.map(k => {
-       if (k === "outlier") return `<td>${l[k] ? `<span class="badge"><i style="background:var(--warning)"></i>⚠ outlier</span>` : ""}</td>`;
-       const v = l[k];
-       return typeof v === "number" ? `<td class="num">${fmt(v)}</td>` : `<td>${/^\d{4}-\d{2}-\d{2}/.test(v || "") ? dataPT(v) : fmt(v)}</td>`;
-     }).join("")}</tr>`).join("")}</tbody>`;
+  const a = area(estado.area); if (!a) return;
+  const linhas = linhasFiltradas(a), cols = colunasVisiveis(a, linhas.length ? linhas : a.linhas);
+  $("#contagem").textContent = `${plural(linhas.length, "registo", "registos")} de ${nf0.format(a.total)}`;
+  $("#sem-resultados").hidden = linhas.length > 0;
+  $("#tabela-box").hidden = linhas.length === 0;
+  const nomeCol = (c) => c === "outlier" ? "Atenção" : rotulo(c);
+  $("#tabela").innerHTML =
+    `<thead><tr>${cols.map(c => `<th>${esc(nomeCol(c))}</th>`).join("")}</tr></thead>
+     <tbody>${linhas.map(l => `<tr class="${l.outlier ? "fora" : ""}">${cols.map(c => {
+        if (c === "outlier") return `<td>${l.outlier ? `<span class="badge"><i></i>Fora do normal</span>` : ""}</td>`;
+        const v = l[c];
+        if (typeof v === "number") return `<td class="num">${fmtCol(c, v)}</td>`;
+        return `<td>${/^\d{4}-\d{2}-\d{2}/.test(v || "") ? dataPT(v) : fmtCol(c, v)}</td>`;
+      }).join("")}</tr>`).join("")}</tbody>`;
 }
 
-function renderImportacoes() {
-  const linhas = DADOS.importacoes;
-  if (!linhas.length) { $("#tabela-importacoes").innerHTML = `<tr><td class="empty">Nenhum arquivo recebido ainda.</td></tr>`; return; }
-  $("#tabela-importacoes").innerHTML =
-    `<thead><tr><th>Nº</th><th>Arquivo</th><th>Estado</th><th class="num">Lidas</th><th class="num">Gravadas</th><th>Recebido</th></tr></thead>
-     <tbody>${linhas.map(i => { const s = STATUS[i.status] || STATUS.recebido; return `<tr>
-       <td class="num">${i.id}</td><td>${esc(i.nome_arquivo)}</td>
-       <td><span class="badge" title="${esc(i.mensagem)}"><i style="background:${s.cor}"></i>${s.icone} ${s.nome}</span></td>
-       <td class="num">${fmt(i.linhas_lidas)}</td><td class="num">${fmt(i.linhas_gravadas)}</td><td>${dataPT(i.data_recebimento)}</td></tr>`; }).join("")}</tbody>`;
+function descarregar() {
+  const a = area(estado.area); if (!a) return;
+  const linhas = linhasFiltradas(a), cols = colunasVisiveis(a, linhas.length ? linhas : a.linhas);
+  const cel = (v) => { if (v == null) return ""; const s = typeof v === "number" ? String(v).replace(".", ",") : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = [cols.map(c => cel(c === "outlier" ? "Atenção" : rotulo(c))).join(";"),
+    ...linhas.map(l => cols.map(c => cel(c === "outlier" ? (l.outlier ? "Fora do normal" : "") : (/^\d{4}-\d{2}-\d{2}/.test(l[c] || "") ? dataPT(l[c]) : l[c]))).join(";"))].join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `${a.chave}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function renderHistorico() {
-  const ul = $("#historico");
-  if (!DADOS.historico.length) { ul.innerHTML = `<li class="empty">Sem eventos.</li>`; return; }
-  ul.innerHTML = DADOS.historico.map(h => {
-    let det = h.detalhe || "";
-    try { const o = JSON.parse(det); det = typeof o === "object" ? Object.entries(o).map(([k, v]) => `${rotulo(k)}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") : String(o); } catch (e) {}
-    if (det.length > 180) det = det.slice(0, 180) + "…";
-    return `<li><span class="d" style="background:${EVENTOS[h.tipo_evento] || "var(--muted)"}"></span><div>
-      <div class="e">${esc(NOMES_EVENTO[h.tipo_evento] || rotulo(h.tipo_evento))}${h.nome_arquivo ? ` <span style="font-weight:400;color:var(--ink-2)">— ${esc(h.nome_arquivo)}</span>` : ""}</div>
-      <div class="m">${dataPT(h.data_hora)}${h.importacao_id ? ` · importação nº ${h.importacao_id}` : ""}</div>
-      ${det ? `<div class="x">${esc(det)}</div>` : ""}</div></li>`;
-  }).join("");
+const EVENTOS = {
+  processado: (h, d) => ({ cls: "ok", ico: "ok", txt: `<b>${esc(h.nome_arquivo)}</b> foi tratado${d.linhas_gravadas != null ? ` — ${plural(d.linhas_gravadas, "registo organizado", "registos organizados")}` : ""}` }),
+  duplicado_nao_processado: (h) => ({ cls: "atencao", ico: "copia", txt: `<b>${esc(h.nome_arquivo)}</b> era repetido e foi ignorado` }),
+  erro: (h) => ({ cls: "erro", ico: "erro", txt: h.nome_arquivo ? `<b>${esc(h.nome_arquivo)}</b> não pôde ser lido` : "Ocorreu um problema durante o tratamento" }),
+  exportacao_txt: () => ({ cls: "", ico: "descarregar", txt: "Relatórios para a equipa foram gerados" }),
+  classificacao_ia: (h, d) => ({ cls: "", ico: "brilho", txt: `A inteligência artificial organizou ${plural(d.linhas_movidas || 0, "registo", "registos")}` }),
+};
+function renderAtividade() {
+  const lista = D.historico.filter(h => EVENTOS[h.tipo_evento]);
+  const mostrar = estado.maisAtividade ? lista : lista.slice(0, 6);
+  $("#atividade").innerHTML = mostrar.length ? mostrar.map(h => {
+    let d = {}; try { d = JSON.parse(h.detalhe) || {}; } catch (e) {}
+    const ev = EVENTOS[h.tipo_evento](h, typeof d === "object" ? d : {});
+    return `<li><span class="ico ${ev.cls}">${ic(ev.ico)}</span><div><div>${ev.txt}</div><div class="quando">${quando(h.data_hora)}</div></div></li>`;
+  }).join("") : `<li><div class="vazio" style="grid-column:1/-1">Sem atividade ainda.</div></li>`;
+  const btn = $("#btn-mais");
+  btn.hidden = lista.length <= 6;
+  btn.textContent = estado.maisAtividade ? "Ver menos" : `Ver mais (${lista.length - 6})`;
 }
 
-function renderCabecalho() {
-  const ia = DADOS.ia;
-  $("#pill-ia").innerHTML = `<span class="dot" style="background:${ia.disponivel ? "var(--good)" : "var(--warning)"}"></span>${ia.disponivel ? "✔ IA ligada · " + esc(ia.modelo) : "⚠ IA em modo local"}`;
-  $("#pill-ia").title = ia.motivo;
-  $("#pill-data").textContent = "Atualizado " + DADOS.gerado_em;
-  $("#resumo").textContent = DADOS.resumo || "Ainda não há resumo. Execute: python main.py resumo";
+function renderResumo() {
+  const k = D.kpis, areas = [...D.categorias].sort((x, y) => y.total - x.total);
+  if (D.resumo_ia) {
+    $("#etiqueta-ia").innerHTML = `<span class="etiqueta-ia">${ic("brilho", "sm")} Escrito por IA</span>`;
+    $("#resumo").textContent = D.resumo_ia;
+  } else {
+    const partes = [];
+    if (areas.length) {
+      partes.push(`Foram organizados <strong>${plural(k.registos, "registo", "registos")}</strong> em ${plural(areas.length, "área", "áreas")}. A área com mais movimento é <strong>${esc(areas[0].nome)}</strong> (${nf0.format(areas[0].total)}).`);
+      const v = area("vendas"), m = v && v.metricas.find(x => ehMoeda(x.coluna));
+      if (m) partes.push(`O total registado em vendas é de <strong>${eur.format(m.soma)}</strong>.`);
+      partes.push(k.outliers ? `Há <strong>${plural(k.outliers, "valor fora do normal", "valores fora do normal")}</strong> que vale a pena confirmar.` : "Não foram encontrados valores fora do normal.");
+      if (k.duplicados) partes.push(`${plural(k.duplicados, "ficheiro repetido foi detetado e ignorado", "ficheiros repetidos foram detetados e ignorados")} automaticamente.`);
+    } else partes.push("Assim que chegarem ficheiros, aparece aqui um resumo automático.");
+    $("#resumo").innerHTML = partes.join(" ");
+  }
+  const passos = [
+    ["Recebe", plural(k.recebidos, "ficheiro", "ficheiros")],
+    ["Verifica", plural(k.duplicados, "repetido ignorado", "repetidos ignorados")],
+    ["Organiza", plural(k.registos, "registo", "registos")],
+    ["Mostra", "neste painel"],
+  ];
+  $("#passos").innerHTML = passos.map(([t, d], i) => `<div class="passo"><span class="n">${i + 1}</span><b>${t}</b><span>${esc(d)}</span></div>`).join("");
 }
 
-/* ---------------- tema claro/escuro ---------------- */
-function temaAtualEscuro() {
-  const t = document.documentElement.dataset.theme;
-  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+/* ================= guia ================= */
+function montarGuia() {
+  const passos = [
+    ["grafico", "Veja o resumo", "Os números no topo mostram como está tudo. Clique num deles para ir ao detalhe."],
+    ["camadas", "Escolha uma área", "Construção, Vendas, Estoque… Clique num cartão para ver os registos dessa área."],
+    ["lupa", "Pesquise e descarregue", "Escreva na caixa de pesquisa para encontrar o que procura. O botão “Descarregar para Excel” guarda a lista."],
+    ["alerta", "Fique atento aos avisos", "A caixa “Precisa de atenção” mostra o que deve ser revisto. Basta clicar."],
+  ];
+  $("#guia-passos").innerHTML = passos.map(([i, t, d]) => `<li><span class="ico">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("");
 }
+const abrirGuia = () => { const g = $("#guia"); if (g.showModal) g.showModal(); else g.setAttribute("open", ""); };
+function fecharBanner() { $("#banner").hidden = true; try { localStorage.setItem("painel-guia-visto", "1"); } catch (e) {} }
+
+/* ================= tema ================= */
+const temaEscuro = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+function atualizarIconeTema() { $("#btn-tema").innerHTML = ic(temaEscuro() ? "sol" : "lua"); }
 try { const g = localStorage.getItem("painel-tema"); if (g) document.documentElement.dataset.theme = g; } catch (e) {}
-$("#tema").addEventListener("click", () => {
-  const novo = temaAtualEscuro() ? "light" : "dark";
+
+/* ================= arranque ================= */
+aplicarCores();
+estado.area = (D.categorias[0] || {}).chave;
+renderCabecalho(); renderKPIs(); renderAreas(); renderAvisos(); renderSituacao();
+renderChips(); renderExplorador(); renderAtividade(); renderResumo(); montarGuia();
+
+let vistoGuia = false; try { vistoGuia = localStorage.getItem("painel-guia-visto") === "1"; } catch (e) {}
+$("#banner").hidden = vistoGuia;
+
+$("#btn-guia").addEventListener("click", abrirGuia);
+$("#banner-guia").addEventListener("click", () => { fecharBanner(); abrirGuia(); });
+$("#banner-fechar").addEventListener("click", fecharBanner);
+$("#guia-ok").addEventListener("click", () => $("#guia").close());
+$("#btn-imprimir").addEventListener("click", () => window.print());
+$("#btn-descarregar").addEventListener("click", descarregar);
+$("#btn-tema").addEventListener("click", () => {
+  const novo = temaEscuro() ? "light" : "dark";
   document.documentElement.dataset.theme = novo;
   try { localStorage.setItem("painel-tema", novo); } catch (e) {}
+  atualizarIconeTema();
 });
-
-/* ---------------- arranque ---------------- */
-function renderTudo() { renderGraficos(); renderExplorador(); }
-aplicarCores();
-catAtual = (DADOS.categorias[0] || {}).chave;
-renderCabecalho(); renderKPIs(); renderFluxo(); renderCartoes(); renderChips(); renderImportacoes(); renderHistorico(); renderTudo();
-$("#pesquisa").addEventListener("input", renderTabela);
-let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTudo, 120); });
+$("#btn-mais").addEventListener("click", () => { estado.maisAtividade = !estado.maisAtividade; renderAtividade(); });
+$("#pesquisa").addEventListener("input", e => { estado.termo = e.target.value; renderTabela(); });
+$("#so-atencao").addEventListener("change", e => { estado.soAtencao = e.target.checked; renderTabela(); });
+$("#limpar").addEventListener("click", () => { estado.termo = ""; estado.soAtencao = false; $("#pesquisa").value = ""; $("#so-atencao").checked = false; renderTabela(); });
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { renderSituacao(); renderExplorador(); }, 150); });
 </script>
 </body>
 </html>
