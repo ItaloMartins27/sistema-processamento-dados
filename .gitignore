@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Dados gerados pelo sistema (cada pessoa gera os seus)
+banco/*.db
+dados/entrada/*
+dados/processados/*
+dados/duplicados/*
+dados/erros/*
+logs/*
+saida/txt/*
+saida/resumos/*
+saida/dashboard/*
+!**/.gitkeep
+
+# Sistema
+.DS_Store
+.idea/
+.vscode/

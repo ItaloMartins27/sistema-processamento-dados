@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Processamento</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f4f3ef;
+  --surface: #fcfcfb;
+  --surface-2: #f0efec;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11,11,11,0.10);
+  --accent: #eb6834;
+  --hero-a: #1f2a37;
+  --hero-b: #2c3a4a;
+  --good: #0ca30c; --good-ink: #006300;
+  --warning: #fab219;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+  --shadow: 0 1px 2px rgba(11,11,11,.04), 0 4px 16px rgba(11,11,11,.04);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --accent: #d95926; --hero-a: #151b22; --hero-b: #1d2631;
+    --good-ink: #0ca30c; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232321;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --accent: #d95926; --hero-a: #151b22; --hero-b: #1d2631;
+  --good-ink: #0ca30c; --shadow: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px 48px; }
+
+/* ---------- Cabeçalho ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+  color: #f0efec; padding: 28px 0 76px; position: relative; overflow: hidden;
+}
+.hero::after { /* faixa de "obra" discreta, ligada ao tema construção */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+  background: repeating-linear-gradient(135deg, var(--accent) 0 14px, transparent 14px 28px);
+  opacity: .85;
+}
+.hero .wrap { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; padding-bottom: 0; }
+.brand { display: flex; gap: 14px; align-items: center; }
+.logo {
+  width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+}
+.hero h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+.hero p { margin: 2px 0 0; color: #c3c2b7; font-size: 13px; }
+.hero-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 12px; color: #f0efec;
+}
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+button.pill { cursor: pointer; font: inherit; font-size: 12px; }
+button.pill:hover { background: rgba(255,255,255,.14); }
+
+/* ---------- Cartões ---------- */
+.lift { margin-top: -52px; position: relative; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+}
+.card h2 { margin: 0 0 2px; font-size: 15px; font-weight: 650; }
+.card .sub { margin: 0 0 16px; color: var(--muted); font-size: 12.5px; }
+section { margin-top: 20px; }
+.grid { display: grid; gap: 20px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+.card, .grid > * { min-width: 0; }
+@media (max-width: 560px) { .wrap { padding: 0 16px 40px; } .hero h1 { font-size: 19px; } }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { padding: 16px 18px; }
+.kpi .label { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+.kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
+.kpi .foot { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.kpi .foot b { color: var(--good-ink); font-weight: 600; }
+
+/* Fluxo */
+.flow { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 1100px) { .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.step {
+  position: relative; background: var(--surface-2); border-radius: 10px; padding: 12px 10px 10px;
+  border: 1px solid var(--border); min-height: 104px;
+}
+.step .n { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.step .t { font-size: 12.5px; font-weight: 600; margin-top: 2px; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.step .c { overflow-wrap: anywhere; font-size: 12px; color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.step .bar { position: absolute; left: 10px; right: 10px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--good); }
+.step.off { opacity: .5; }
+.step.off .bar { background: var(--muted); }
+.step.warn .bar { background: var(--warning); }
+
+/* Gráficos */
+.chart { width: 100%; display: block; overflow: visible; }
+.chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chart .lbl { fill: var(--ink-2); }
+.chart .val { fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--axis); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .mark { transition: opacity .15s; }
+.chart g.dim .mark { opacity: .35; }
+.chart g.dim .on .mark { opacity: 1; }
+.empty { color: var(--muted); font-size: 13px; padding: 24px 0; text-align: center; }
+
+/* Categorias */
+.cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.cat { padding: 18px; border-top: 4px solid var(--c); }
+.cat .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cat .name { font-weight: 650; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.cat .big { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cat dl { margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12.5px; }
+.cat dt { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; flex: none; }
+
+/* Explorador */
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 13px;
+}
+.chip:hover { background: var(--surface-2); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] .count { color: inherit; opacity: .7; }
+.search {
+  margin-left: auto; min-width: 220px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px;
+}
+@media (max-width: 640px) { .search { margin-left: 0; width: 100%; } }
+
+/* Tabelas */
+.table-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--border); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 8px 12px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--grid); }
+th { position: sticky; top: 0; background: var(--surface-2); color: var(--ink-2); font-weight: 600; z-index: 1; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:hover td { background: var(--surface-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+}
+.badge i { font-style: normal; width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* Histórico */
+.timeline { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+.timeline li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.timeline .d { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--muted); }
+.timeline .e { font-weight: 600; font-size: 13px; }
+.timeline .m { color: var(--muted); font-size: 12px; }
+.timeline .x { color: var(--ink-2); font-size: 12px; word-break: break-word; }
+
+pre.resumo {
+  margin: 0; white-space: pre-wrap; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--surface-2); border-radius: 10px; padding: 16px; max-height: 420px; overflow: auto; color: var(--ink-2);
+}
+footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 32px; }
+footer code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; color: var(--ink-2); }
+
+/* Tooltip */
+#tip {
+  position: fixed; pointer-events: none; z-index: 10; opacity: 0; transition: opacity .12s;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 12px; font-size: 12.5px; box-shadow: 0 6px 24px rgba(0,0,0,.14); min-width: 140px;
+}
+#tip .h { color: var(--ink-2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+#tip .v { font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
+</style>
+<style id="cores-categorias"></style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f0efec" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Painel de Processamento de Dados</h1>
+        <p id="subtitulo">Importação · Limpeza · Classificação · SQL · IA</p>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span class="pill" id="pill-ia"></span>
+      <span class="pill" id="pill-data"></span>
+      <button class="pill" id="tema" type="button" aria-label="Alternar tema claro/escuro">◐ Tema</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="lift kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Fluxo do sistema</h2>
+    <p class="sub">As 11 etapas, pela ordem do fluxograma, com o que passou por cada uma.</p>
+    <div class="flow" id="fluxo"></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2>Registos por categoria</h2>
+      <p class="sub">Linhas tratadas e guardadas no banco SQL.</p>
+      <div id="graf-categorias"></div>
+    </div>
+    <div class="card">
+      <h2>Estado das importações</h2>
+      <p class="sub">Cada arquivo recebido e o que aconteceu com ele.</p>
+      <div id="graf-status"></div>
+    </div>
+  </section>
+
+  <section class="cats" id="cartoes"></section>
+
+  <section class="card">
+    <h2>Explorar dados tratados</h2>
+    <p class="sub">Escolha uma categoria para ver a evolução e os registos.</p>
+    <div class="toolbar" id="chips"></div>
+    <div id="graf-serie" style="margin-bottom:18px"></div>
+    <div class="toolbar" style="margin-bottom:10px">
+      <span id="info-tabela" class="sub" style="margin:0"></span>
+      <input class="search" id="pesquisa" type="search" placeholder="Pesquisar nos registos…" aria-label="Pesquisar nos registos">
+    </div>
+    <div class="table-wrap"><table id="tabela-dados"></table></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2>Controle de importação</h2>
+      <p class="sub">Últimos arquivos recebidos (tabela <code>controle_importacao</code>).</p>
+      <div class="table-wrap"><table id="tabela-importacoes"></table></div>
+    </div>
+    <div class="card">
+      <h2>Histórico e auditoria</h2>
+      <p class="sub">Eventos mais recentes (tabela <code>historico</code>).</p>
+      <ul class="timeline" id="historico"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Resumo automático</h2>
+    <p class="sub">Último resumo gerado na Etapa 10 (estatísticas locais + IA quando disponível).</p>
+    <pre class="resumo" id="resumo"></pre>
+  </section>
+
+  <footer>Atualizar o painel: <code>python main.py dashboard</code> · gerado automaticamente no fim de cada <code>python main.py</code></footer>
+</main>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const DADOS = /*__DADOS__*/null;
+
+/* ---------------- utilitários ---------------- */
+const $ = (s) => document.querySelector(s);
+const el = (tag, attrs = {}, html = "") => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (html) n.innerHTML = html;
+  return n;
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf0 = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (v) => v == null || v === "" ? "—" : (typeof v === "number" ? (Number.isInteger(v) ? nf0.format(v) : nf2.format(v)) : esc(v));
+const compact = (v) => Math.abs(v) >= 1e6 ? nf2.format(v / 1e6) + " M" : Math.abs(v) >= 1e4 ? nf0.format(v / 1e3) + " mil" : fmt(v);
+const rotulo = (c) => String(c).replace(/_/g, " ").replace(/^./, m => m.toUpperCase());
+const dataPT = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s || ""); return m ? `${m[3]}/${m[2]}/${m[1]}${m[4] ? ` ${m[4]}:${m[5]}` : ""}` : (s || "—"); };
+const SVGNS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+
+/* status: cor reservada + ícone + texto (nunca só cor) */
+const STATUS = {
+  processado: { cor: "var(--good)", icone: "✔", nome: "Processado" },
+  duplicado: { cor: "var(--warning)", icone: "⧉", nome: "Duplicado (bloqueado)" },
+  erro: { cor: "var(--critical)", icone: "✖", nome: "Erro" },
+  recebido: { cor: "var(--muted)", icone: "…", nome: "Recebido" },
+};
+const EVENTOS = {
+  recebido: "var(--muted)", limpeza: "#2a78d6", classificacao: "#2a78d6", processado: "var(--good)",
+  duplicado_nao_processado: "var(--warning)", erro: "var(--critical)", exportacao_txt: "#1baf7a", classificacao_ia: "#6250d6",
+};
+const NOMES_EVENTO = {
+  recebido: "Arquivo recebido", limpeza: "Limpeza concluída", classificacao: "Classificação", processado: "Processado com sucesso",
+  duplicado_nao_processado: "Duplicado — não processado", erro: "Erro", exportacao_txt: "Exportação TXT", classificacao_ia: "Classificação por IA",
+};
+
+/* cores das categorias como variáveis CSS (claro/escuro) */
+function aplicarCores() {
+  let claro = "", escuro = "";
+  for (const c of DADOS.categorias) {
+    claro += `--c-${c.chave}:${c.cor.claro};`;
+    escuro += `--c-${c.chave}:${c.cor.escuro};`;
+  }
+  $("#cores-categorias").textContent =
+    `:root{${claro}} @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])){${escuro}}} :root[data-theme="dark"]{${escuro}}`;
+}
+
+/* ---------------- tooltip ---------------- */
+const tip = $("#tip");
+function mostrarTip(ev, cabecalho, valor, cor) {
+  tip.innerHTML = `<div class="h">${cor ? `<span class="swatch" style="--c:${cor}"></span>` : ""}${cabecalho}</div><div class="v">${valor}</div>`;
+  tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY - r.height - 10;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y < 8) y = ev.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const esconderTip = () => (tip.style.opacity = 0);
+
+/* ---------------- barras horizontais ---------------- */
+function barrasH(alvo, itens) {
+  alvo.innerHTML = "";
+  if (!itens.length) { alvo.innerHTML = `<div class="empty">Ainda sem dados — execute <code>python main.py</code>.</div>`; return; }
+  const W = Math.max(alvo.clientWidth, 280), linha = 34, barra = 18, esq = 150, dir = 64;
+  const H = itens.length * linha + 6;
+  const max = Math.max(...itens.map(i => i.valor), 1);
+  const largura = W - esq - dir;
+  const s = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
+    "aria-label": itens.map(i => `${i.nome}: ${i.valor}`).join(", ") });
+  s.append(svg("line", { class: "baseline", x1: esq, x2: esq, y1: 0, y2: H }));
+  const grupo = svg("g");
+  itens.forEach((it, k) => {
+    const y = k * linha + (linha - barra) / 2;
+    const w = Math.max((it.valor / max) * largura, it.valor > 0 ? 3 : 0);
+    const g = svg("g");
+    const t = svg("text", { class: "lbl", x: esq - 12, y: y + barra / 2 + 4, "text-anchor": "end" });
+    t.textContent = (it.icone ? it.icone + " " : "") + it.nome; g.append(t);
+    if (w > 0) {
+      const r = Math.min(4, w);
+      g.append(svg("path", { class: "mark", style: `fill:${it.cor}`,
+        d: `M${esq},${y} H${esq + w - r} Q${esq + w},${y} ${esq + w},${y + r} V${y + barra - r} Q${esq + w},${y + barra} ${esq + w - r},${y + barra} H${esq} Z` }));
+    }
+    const v = svg("text", { class: "val", x: esq + w + 8, y: y + barra / 2 + 4 }); v.textContent = fmt(it.valor); g.append(v);
+    const hit = svg("rect", { class: "hit", x: 0, y: k * linha, width: W, height: linha });
+    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, it.nome, `${fmt(it.valor)} ${it.unidade || ""}`, it.cor); });
+    hit.addEventListener("mouseleave", () => { grupo.classList.remove("dim"); g.classList.remove("on"); esconderTip(); });
+    g.append(hit); grupo.append(g);
+  });
+  s.append(grupo); alvo.append(s);
+}
+
+/* ---------------- colunas (série por data) ---------------- */
+function colunas(alvo, pontos, cor, titulo, nomeValor) {
+  alvo.innerHTML = "";
+  if (!pontos.length) { alvo.innerHTML = `<div class="empty">Esta categoria não tem coluna de data para mostrar a evolução.</div>`; return; }
+  const W = Math.max(alvo.clientWidth, 300), H = 220, top = 28, bot = 28, esq = 56, dir = 8;
+  const vals = pontos.map(p => p.valor);
+  const max = Math.max(0, ...vals), min = Math.min(0, ...vals);
+  const passo = (() => { const bruto = (max - min || 1) / 4, p = 10 ** Math.floor(Math.log10(bruto)), n = bruto / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; })();
+  const yMax = Math.ceil(max / passo) * passo, yMin = Math.floor(min / passo) * passo;
+  const yS = v => top + (yMax - v) / ((yMax - yMin) || 1) * (H - top - bot);
+  const s = svg("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": titulo });
+  const tt = svg("text", { class: "lbl", x: 0, y: 12 }); tt.textContent = titulo; s.append(tt);
+  for (let v = yMin; v <= yMax + 1e-9; v += passo) {
+    const y = yS(v);
+    s.append(svg("line", { class: v === 0 ? "baseline" : "gridline", x1: esq, x2: W - dir, y1: y, y2: y }));
+    const t = svg("text", { class: "axis", x: esq - 8, y: y + 4, "text-anchor": "end" }); t.textContent = compact(v); s.append(t);
+  }
+  const banda = (W - esq - dir) / pontos.length, larg = Math.min(44, banda * 0.62), gap = 2;
+  const grupo = svg("g");
+  const cada = Math.ceil(pontos.length / Math.max(1, Math.floor((W - esq) / 70)));
+  pontos.forEach((p, k) => {
+    const x = esq + k * banda + (banda - larg) / 2, y0 = yS(0), y1 = yS(p.valor), r = Math.min(4, Math.abs(y1 - y0));
+    const g = svg("g");
+    if (p.valor !== 0) {
+      const d = p.valor > 0
+        ? `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + larg - r} Q${x + larg},${y1} ${x + larg},${y1 + r} V${y0} Z`
+        : `M${x},${y0} V${y1 - r} Q${x},${y1} ${x + r},${y1} H${x + larg - r} Q${x + larg},${y1} ${x + larg},${y1 - r} V${y0} Z`;
+      g.append(svg("path", { class: "mark", d, style: `fill:${cor}` }));
+    }
+    if (k % cada === 0) {
+      const t = svg("text", { class: "axis", x: x + larg / 2, y: H - 8, "text-anchor": "middle" }); t.textContent = dataPT(p.data).slice(0, 5); g.append(t);
+    }
+    const hit = svg("rect", { class: "hit", x: esq + k * banda + gap / 2, y: top, width: banda - gap, height: H - top - bot });
+    hit.addEventListener("mousemove", e => { grupo.classList.add("dim"); g.classList.add("on"); mostrarTip(e, dataPT(p.data), `${fmt(p.valor)} <span style="color:var(--muted);font-weight:400;font-size:12px">${esc(nomeValor)}</span>`, cor); });
+    hit.addEventListener("mouseleave", () => { grupo.classList.remove("dim"); g.classList.remove("on"); esconderTip(); });
+    g.append(hit); grupo.append(g);
+  });
+  s.append(grupo); alvo.append(s);
+}
+
+/* ---------------- secções ---------------- */
+function renderKPIs() {
+  const k = DADOS.kpis;
+  const taxa = k.recebidos ? Math.round(k.processados / k.recebidos * 100) : 0;
+  const cartoes = [
+    ["Arquivos recebidos", k.recebidos, `${k.processados} processados · ${taxa}%`],
+    ["Duplicados bloqueados", k.duplicados, "detetados pelo hash"],
+    ["Erros", k.erros, k.erros ? "ver pasta dados/erros" : "nenhuma falha"],
+    ["Registos no SQL", k.registos, `de ${nf0.format(k.linhas_lidas)} linhas lidas`],
+    ["Outliers marcados", k.outliers, "método IQR, mantidos"],
+    ["Exportações TXT", k.exportacoes, `${k.resumos} resumo(s) gerado(s)`],
+  ];
+  $("#kpis").innerHTML = cartoes.map(([l, v, f]) =>
+    `<div class="card kpi"><div class="label">${l}</div><div class="value">${fmt(v)}</div><div class="foot">${f}</div></div>`).join("");
+}
+
+function renderFluxo() {
+  const k = DADOS.kpis, a = DADOS.etapas_ativas;
+  const nCat = DADOS.categorias.map(c => c.nome).join(" · ") || "—";
+  const etapas = [
+    ["Pasta de entrada", `${k.recebidos} arquivo(s)`, true],
+    ["Controle de importação", `${k.recebidos} registo(s)`, true],
+    ["Duplicidade (hash)", `${k.duplicados} bloqueado(s)`, a.verificar_duplicidade, k.duplicados > 0],
+    ["Python / Power Query", `${nf0.format(k.linhas_lidas)} linhas lidas`, true],
+    ["Tratamento e limpeza", `${nf0.format(Math.max(k.linhas_lidas - k.registos, 0))} removidas`, a.limpeza],
+    ["Classificação", `${k.categorias} categorias`, a.classificacao],
+    ["Banco SQL", `${nf0.format(k.registos)} registos`, a.armazenamento_sql],
+    ["Exportação TXT", `${k.exportacoes} gerada(s)`, a.exportacao_txt],
+    ["Histórico", `${DADOS.historico.length}+ eventos`, a.historico],
+    ["Inteligência Artificial", DADOS.ia.disponivel ? "ligada" : "modo local", a.integracao_ia, !DADOS.ia.disponivel],
+    ["Dashboard", "este painel", a.dashboard !== false],
+  ];
+  $("#fluxo").innerHTML = etapas.map(([t, c, ativo, aviso], i) =>
+    `<div class="step ${ativo === false ? "off" : aviso ? "warn" : ""}" title="${ativo === false ? "Etapa desligada na configuração" : ""}">
+       <div class="bar"></div><div class="n">ETAPA ${i + 1}</div><div class="t">${t}</div>
+       <div class="c">${ativo === false ? "desligada" : c}</div></div>`).join("");
+  $("#subtitulo").textContent = `Importação · Limpeza · ${nCat} · SQL · IA`;
+}
+
+function renderGraficos() {
+  barrasH($("#graf-categorias"), DADOS.categorias.map(c => ({ nome: c.nome, valor: c.total, cor: `var(--c-${c.chave})`, unidade: "registos" })));
+  const cont = {};
+  DADOS.importacoes.forEach(i => (cont[i.status] = (cont[i.status] || 0) + 1));
+  barrasH($("#graf-status"), Object.keys(STATUS).filter(s => cont[s]).map(s => ({
+    nome: STATUS[s].nome, icone: STATUS[s].icone, valor: cont[s], cor: STATUS[s].cor, unidade: "arquivo(s)" })));
+}
+
+function renderCartoes() {
+  $("#cartoes").innerHTML = DADOS.categorias.map(c => `
+    <div class="card cat" style="--c:var(--c-${c.chave})">
+      <div class="head"><div class="name"><span class="swatch"></span>${esc(c.nome)}</div><div class="big">${fmt(c.total)}</div></div>
+      <dl>
+        ${c.metricas.map(m => `<dt title="${esc(rotulo(m.coluna))}">Σ ${esc(rotulo(m.coluna))}</dt><dd>${fmt(m.soma)}</dd>`).join("")}
+        <dt>Arquivos de origem</dt><dd>${c.arquivos}</dd>
+        <dt>Outliers</dt><dd>${c.outliers ? "⚠ " + c.outliers : "0"}</dd>
+      </dl>
+    </div>`).join("");
+}
+
+let catAtual = null;
+function renderChips() {
+  const box = $("#chips");
+  box.innerHTML = "";
+  DADOS.categorias.forEach(c => {
+    const b = el("button", { class: "chip", type: "button", "aria-pressed": c.chave === catAtual }, `<span class="swatch" style="--c:var(--c-${c.chave})"></span>${esc(c.nome)} <span class="count">${c.total}</span>`);
+    b.addEventListener("click", () => { catAtual = c.chave; renderChips(); renderExplorador(); });
+    box.append(b);
+  });
+}
+
+function renderExplorador() {
+  const c = DADOS.categorias.find(x => x.chave === catAtual);
+  if (!c) { $("#graf-serie").innerHTML = `<div class="empty">Ainda sem dados tratados.</div>`; return; }
+  const titulo = c.serie_valor ? `${rotulo(c.serie_valor)} por ${rotulo(c.serie_data).toLowerCase()}` : `Registos por ${rotulo(c.serie_data || "data").toLowerCase()}`;
+  colunas($("#graf-serie"), c.serie, `var(--c-${c.chave})`, titulo, c.serie_valor ? rotulo(c.serie_valor) : "registos");
+  renderTabela();
+}
+
+function renderTabela() {
+  const c = DADOS.categorias.find(x => x.chave === catAtual);
+  if (!c) return;
+  const termo = $("#pesquisa").value.trim().toLowerCase();
+  const linhas = termo ? c.linhas.filter(l => Object.values(l).some(v => String(v ?? "").toLowerCase().includes(termo))) : c.linhas;
+  const cols = c.colunas;
+  $("#info-tabela").textContent = `${linhas.length} de ${c.total} registo(s) — ${c.nome}`;
+  $("#tabela-dados").innerHTML =
+    `<thead><tr>${cols.map(k => `<th>${esc(rotulo(k))}</th>`).join("")}</tr></thead>
+     <tbody>${linhas.map(l => `<tr>${cols.map(k => {
+       if (k === "outlier") return `<td>${l[k] ? `<span class="badge"><i style="background:var(--warning)"></i>⚠ outlier</span>` : ""}</td>`;
+       const v = l[k];
+       return typeof v === "number" ? `<td class="num">${fmt(v)}</td>` : `<td>${/^\d{4}-\d{2}-\d{2}/.test(v || "") ? dataPT(v) : fmt(v)}</td>`;
+     }).join("")}</tr>`).join("")}</tbody>`;
+}
+
+function renderImportacoes() {
+  const linhas = DADOS.importacoes;
+  if (!linhas.length) { $("#tabela-importacoes").innerHTML = `<tr><td class="empty">Nenhum arquivo recebido ainda.</td></tr>`; return; }
+  $("#tabela-importacoes").innerHTML =
+    `<thead><tr><th>Nº</th><th>Arquivo</th><th>Estado</th><th class="num">Lidas</th><th class="num">Gravadas</th><th>Recebido</th></tr></thead>
+     <tbody>${linhas.map(i => { const s = STATUS[i.status] || STATUS.recebido; return `<tr>
+       <td class="num">${i.id}</td><td>${esc(i.nome_arquivo)}</td>
+       <td><span class="badge" title="${esc(i.mensagem)}"><i style="background:${s.cor}"></i>${s.icone} ${s.nome}</span></td>
+       <td class="num">${fmt(i.linhas_lidas)}</td><td class="num">${fmt(i.linhas_gravadas)}</td><td>${dataPT(i.data_recebimento)}</td></tr>`; }).join("")}</tbody>`;
+}
+
+function renderHistorico() {
+  const ul = $("#historico");
+  if (!DADOS.historico.length) { ul.innerHTML = `<li class="empty">Sem eventos.</li>`; return; }
+  ul.innerHTML = DADOS.historico.map(h => {
+    let det = h.detalhe || "";
+    try { const o = JSON.parse(det); det = typeof o === "object" ? Object.entries(o).map(([k, v]) => `${rotulo(k)}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") : String(o); } catch (e) {}
+    if (det.length > 180) det = det.slice(0, 180) + "…";
+    return `<li><span class="d" style="background:${EVENTOS[h.tipo_evento] || "var(--muted)"}"></span><div>
+      <div class="e">${esc(NOMES_EVENTO[h.tipo_evento] || rotulo(h.tipo_evento))}${h.nome_arquivo ? ` <span style="font-weight:400;color:var(--ink-2)">— ${esc(h.nome_arquivo)}</span>` : ""}</div>
+      <div class="m">${dataPT(h.data_hora)}${h.importacao_id ? ` · importação nº ${h.importacao_id}` : ""}</div>
+      ${det ? `<div class="x">${esc(det)}</div>` : ""}</div></li>`;
+  }).join("");
+}
+
+function renderCabecalho() {
+  const ia = DADOS.ia;
+  $("#pill-ia").innerHTML = `<span class="dot" style="background:${ia.disponivel ? "var(--good)" : "var(--warning)"}"></span>${ia.disponivel ? "✔ IA ligada · " + esc(ia.modelo) : "⚠ IA em modo local"}`;
+  $("#pill-ia").title = ia.motivo;
+  $("#pill-data").textContent = "Atualizado " + DADOS.gerado_em;
+  $("#resumo").textContent = DADOS.resumo || "Ainda não há resumo. Execute: python main.py resumo";
+}
+
+/* ---------------- tema claro/escuro ---------------- */
+function temaAtualEscuro() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+}
+try { const g = localStorage.getItem("painel-tema"); if (g) document.documentElement.dataset.theme = g; } catch (e) {}
+$("#tema").addEventListener("click", () => {
+  const novo = temaAtualEscuro() ? "light" : "dark";
+  document.documentElement.dataset.theme = novo;
+  try { localStorage.setItem("painel-tema", novo); } catch (e) {}
+});
+
+/* ---------------- arranque ---------------- */
+function renderTudo() { renderGraficos(); renderExplorador(); }
+aplicarCores();
+catAtual = (DADOS.categorias[0] || {}).chave;
+renderCabecalho(); renderKPIs(); renderFluxo(); renderCartoes(); renderChips(); renderImportacoes(); renderHistorico(); renderTudo();
+$("#pesquisa").addEventListener("input", renderTabela);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderTudo, 120); });
+</script>
+</body>
+</html>
