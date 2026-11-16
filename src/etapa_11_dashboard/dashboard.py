@@ -5,6 +5,7 @@ Lê o banco SQL e gera um painel HTML em saida/dashboard/index.html.
 
   python main.py dashboard           → gera o painel
   python main.py dashboard --abrir   → gera e abre no navegador
+  python main.py painel [--dev]      → abre com servidor local (--dev permite editar a base)
 
 O visual está em template.html (HTML/CSS/JS). Este ficheiro só junta os dados.
 Para acrescentar um gráfico: junte a informação em coletar_dados() e
@@ -18,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import configuracoes as cfg
-from src.comum import logger
+from src.comum import editor_dados, logger
 from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
 from src.etapa_10_ia import cliente_ia
 
@@ -163,10 +164,21 @@ def coletar_dados() -> dict:
     }
 
 
-def gerar(abrir: bool = False) -> Path:
+def gerar_html(modo: str = "leitura", token: str | None = None, api: bool = False) -> str:
+    """HTML do painel. modo 'leitura' = cliente (só ver); 'dev' = pode editar
+    (só funciona através do servidor local: python main.py painel --dev)."""
     dados = coletar_dados()
+    dados["base"] = editor_dados.ler_base()
+    dados["modo"] = modo if api else "leitura"
+    dados["api"] = api
+    dados["token"] = token if (api and modo == "dev") else None
     json_dados = json.dumps(dados, ensure_ascii=False, default=str).replace("</", "<\\/")
-    html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DADOS__*/null", json_dados)
+    return TEMPLATE.read_text(encoding="utf-8").replace("/*__DADOS__*/null", json_dados)
+
+
+def gerar(abrir: bool = False) -> Path:
+    """Ficheiro estático (o que se envia ao cliente): sempre só de consulta."""
+    html = gerar_html(modo="leitura", api=False)
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     SAIDA.write_text(html, encoding="utf-8")
     logger.info(f"Dashboard gerado: {SAIDA.relative_to(cfg.RAIZ)}")

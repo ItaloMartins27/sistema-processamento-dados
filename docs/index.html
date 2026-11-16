@@ -313,6 +313,84 @@ dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
 .guia li b { display: block; }
 .guia li span { color: var(--ink-2); font-size: 14px; }
 
+/* Abas (Painel | Base de dados) */
+.abas { position: relative; display: inline-flex; gap: 4px; margin-top: 22px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.aba { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 10px; background: transparent; color: #dcdad3; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s, transform .2s var(--ease), box-shadow .2s; }
+.aba:hover { background: rgba(255,255,255,.12); color: #fff; transform: translateY(-1px); }
+.aba:active { transform: scale(.97); }
+.aba[aria-selected="true"] { background: #f0efec; color: #1f2a37; box-shadow: 0 6px 16px -6px rgba(0,0,0,.5); }
+.aba .ic { transition: transform .3s var(--ease); }
+.aba:hover .ic { transform: scale(1.12) rotate(-6deg); }
+.aba:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+/* Base de dados */
+.base-topo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.base-topo p { margin: 0; flex: 1; min-width: 220px; color: var(--ink-2); }
+.modo { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-weight: 650; font-size: 13.5px; border: 1px solid var(--border); white-space: nowrap; }
+.modo.leitura { background: var(--surface-2); color: var(--ink-2); }
+.modo.dev { background: var(--warn-bg); color: var(--warn-ink); border-color: transparent; }
+.base-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 900px) { .base-grid { grid-template-columns: minmax(0, 1fr); } }
+.mini { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 650; }
+.tab-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: background-color .15s, transform .2s var(--ease), box-shadow .2s; }
+.tab-item:hover { background: var(--surface-2); transform: translateX(3px); }
+.tab-item:focus-visible { outline: 3px solid var(--ring); outline-offset: 1px; }
+.tab-item[aria-pressed="true"] { background: var(--surface-2); font-weight: 650; box-shadow: inset 3px 0 0 var(--c, var(--brand)); }
+.tab-item .bola { width: 10px; height: 10px; border-radius: 3px; background: var(--c, var(--muted)); flex: none; }
+.tab-item .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+.tab-item .ic { color: var(--muted); }
+.sep { height: 1px; background: var(--grid); margin: 12px 0; }
+.colunas-info { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.col-chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); }
+.col-chip b { font-weight: 650; color: var(--ink); }
+.base-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.table-wrap.alto { max-height: 560px; }
+table.base th { cursor: pointer; user-select: none; transition: color .15s, background-color .15s; }
+table.base th:hover { color: var(--ink); background: var(--grid); }
+table.base th .ord { opacity: .3; margin-left: 4px; font-size: 11px; }
+table.base th[aria-sort] .ord { opacity: 1; }
+table.base th.fixo { cursor: default; }
+table.base th.fixo:hover { background: var(--surface-2); color: var(--ink-2); }
+table.base td.id { color: var(--muted); font-variant-numeric: tabular-nums; }
+table.base.editavel td.cel { cursor: text; }
+table.base.editavel td.cel:hover { box-shadow: inset 0 0 0 1.5px var(--axis); border-radius: 6px; }
+table.base td.editando { padding: 4px 6px; }
+table.base td input { width: 100%; min-width: 130px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #2a78d6; background: var(--surface); color: var(--ink); outline: none; box-shadow: 0 0 0 4px var(--ring); }
+td.acoes-linha { width: 1%; padding: 4px 8px; }
+.icone-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
+.icone-btn:hover { background: var(--crit-bg); color: var(--critical); transform: scale(1.1); }
+.icone-btn:focus-visible { outline: 3px solid var(--ring); }
+@keyframes flash { 0% { background: var(--good-bg); } 100% { background: transparent; } }
+tr.flash td { animation: flash 1.4s ease; }
+.paginacao { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; }
+.paginacao .grupo { display: flex; gap: 8px; }
+.paginacao .btn { padding: 8px 14px; font-size: 13.5px; }
+.paginacao .btn:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+textarea#sql-texto { width: 100%; min-height: 110px; resize: vertical; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(--ring); background: var(--surface); }
+.sql-acoes { display: flex; align-items: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.formas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.forma { padding: 16px; border-radius: 12px; background: var(--surface-2); transition: transform .25s var(--ease); }
+.forma:hover { transform: translateY(-3px); }
+.forma b { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.forma p { margin: 0 0 8px; color: var(--ink-2); font-size: 13.5px; }
+.cmd { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 6px 6px 12px; margin-top: 6px; }
+.cmd code { flex: 1; min-width: 0; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+.copiar { border: 0; background: var(--surface-2); color: var(--ink-2); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: background-color .15s, transform .15s; flex: none; }
+.copiar:hover { background: var(--grid); transform: translateY(-1px); }
+.nota-auditoria { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; margin-top: 14px; }
+#dlg-novo { max-width: 680px; }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 22px; max-height: 52vh; overflow: auto; padding: 4px; }
+@media (max-width: 560px) { .campos { grid-template-columns: minmax(0, 1fr); } }
+.campo label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; font-weight: 650; }
+.campo label small { font-weight: 400; color: var(--muted); }
+.campo input { width: 100%; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); outline: none; transition: border-color .2s, box-shadow .2s; }
+.campo input:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(--ring); background: var(--surface); }
+.dlg-acoes { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 30; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 12px; background: var(--brand); color: var(--brand-ink); font-weight: 600; font-size: 14px; box-shadow: 0 16px 40px -10px rgba(0,0,0,.45); transition: opacity .25s, transform .3s var(--ease); }
+#toast.ver { opacity: 1; transform: translate(-50%, 0); }
+#toast.erro { background: var(--critical); color: #fff; }
+
 /* Tooltip */
 #tip { position: fixed; pointer-events: none; z-index: 20; opacity: 0; transition: opacity .12s; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,.16); min-width: 140px; }
 #tip .h { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
@@ -335,7 +413,7 @@ dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
 @media print {
   body { background: #fff; }
   .hero { background: none; color: #000; padding: 0 0 12px; }
-  .hero::before, .hero::after, .acoes, .banner, #tip, .btn, .switch, .chips { display: none !important; }
+  .hero::before, .hero::after, .acoes, .abas, .banner, #tip, #toast, .btn, .switch, .chips, .icone-btn, #base-sql { display: none !important; }
   .saudacao span, .empresa, .atualizado { color: #333; }
   .lift { margin-top: 12px; }
   .card { box-shadow: none; break-inside: avoid; }
@@ -361,10 +439,17 @@ dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
       <button class="btn ghost icon-only" id="btn-tema" type="button" aria-label="Mudar entre modo claro e escuro" title="Modo claro / escuro"></button>
     </div>
   </div>
-  <div class="wrap"><div class="saudacao" id="saudacao"></div></div>
+  <div class="wrap">
+    <nav class="abas" role="tablist" aria-label="Secções do painel">
+      <button class="aba" role="tab" id="aba-painel" type="button" aria-selected="true" aria-controls="vista-painel" data-vista="painel">Painel</button>
+      <button class="aba" role="tab" id="aba-base" type="button" aria-selected="false" aria-controls="vista-base" data-vista="base">Base de dados</button>
+    </nav>
+    <div class="saudacao" id="saudacao"></div>
+  </div>
 </header>
 
 <main class="wrap">
+<div id="vista-painel" role="tabpanel" aria-labelledby="aba-painel">
   <div class="lift">
     <div class="kpis" id="kpis"></div>
     <div class="banner reveal" id="banner" hidden>
@@ -420,6 +505,53 @@ dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
     </div>
   </section>
 
+</div>
+
+  <div id="vista-base" hidden>
+    <div class="lift">
+      <div class="card base-topo reveal">
+        <span class="modo" id="base-modo"></span>
+        <p id="base-explica"></p>
+        <button class="btn soft" id="base-atualizar" type="button" hidden></button>
+      </div>
+    </div>
+
+    <section class="base-grid">
+      <aside class="card" aria-label="Tabelas">
+        <div id="base-tabelas"></div>
+      </aside>
+      <div class="card">
+        <div class="sec-head">
+          <div><h2 id="base-titulo"></h2><p class="sub" id="base-desc"></p></div>
+          <div class="base-acoes">
+            <button class="btn soft" id="base-novo" type="button" hidden></button>
+            <button class="btn primary descarregar" id="base-descarregar" type="button"></button>
+          </div>
+        </div>
+        <div class="colunas-info" id="base-colunas"></div>
+        <div class="filtros">
+          <label class="pesquisa" id="base-pesquisa-box"><input id="base-pesquisa" type="search" placeholder="Pesquisar nesta tabela…" aria-label="Pesquisar nesta tabela"></label>
+          <span class="contagem" id="base-contagem"></span>
+        </div>
+        <div class="table-wrap alto" id="base-tabela-box"><table id="base-tabela" class="base"></table></div>
+        <div class="vazio" id="base-vazio" hidden>Nenhum registo encontrado.</div>
+        <div class="paginacao" id="base-paginacao"></div>
+      </div>
+    </section>
+
+    <section class="card" id="base-sql" hidden>
+      <div class="sec-head"><div><h2>Consola SQL</h2><p class="sub">Para o desenvolvedor: escreva uma instrução e execute-a diretamente no banco (Ctrl/⌘ + Enter).</p></div></div>
+      <textarea id="sql-texto" spellcheck="false" placeholder="SELECT cliente, SUM(valor_total) AS total FROM dados_vendas GROUP BY cliente"></textarea>
+      <div class="sql-acoes"><button class="btn primary" id="sql-executar" type="button"></button><span class="sub" id="sql-msg" style="margin:0"></span></div>
+      <div id="sql-resultado"></div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head"><div><h2 id="ajuda-titulo"></h2><p class="sub" id="ajuda-sub"></p></div></div>
+      <div id="base-ajuda"></div>
+    </section>
+  </div>
+
   <footer id="rodape"></footer>
 </main>
 
@@ -431,10 +563,22 @@ dialog::backdrop { background: rgba(10,12,16,.55); backdrop-filter: blur(3px); }
     <button class="btn primary" id="guia-ok" type="button" style="width:100%">Entendi, vamos começar</button>
   </div>
 </dialog>
+<dialog id="dlg-novo" aria-labelledby="novo-titulo">
+  <form class="guia" id="form-novo" method="dialog">
+    <h2 id="novo-titulo">Novo registo</h2>
+    <p class="sub">Preencha o que souber — os campos vazios ficam em branco. A origem e a data são preenchidas sozinhas.</p>
+    <div class="campos" id="novo-campos"></div>
+    <div class="dlg-acoes">
+      <button class="btn soft" id="novo-cancelar" type="button">Cancelar</button>
+      <button class="btn primary" type="submit">Guardar registo</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" role="status" aria-live="polite"></div>
 
 <script>
-const D = {"gerado_em": "16/11/2026 16:26", "kpis": {"recebidos": 4, "processados": 3, "duplicados": 1, "erros": 0, "linhas_lidas": 17, "registos": 15, "outliers": 4, "categorias": 4, "exportacoes": 1, "resumos": 1}, "ia": {"disponivel": false, "motivo": "biblioteca 'anthropic' não instalada → pip install anthropic", "modelo": "claude-opus-5-5"}, "etapas_ativas": {"verificar_duplicidade": true, "limpeza": true, "classificacao": true, "armazenamento_sql": true, "exportacao_txt": true, "historico": true, "integracao_ia": true, "dashboard": true}, "categorias": [{"chave": "construcao", "nome": "Construção", "cor": {"claro": "#eb6834", "escuro": "#d95926"}, "total": 5, "outliers": 1, "arquivos": 3, "metricas": [{"coluna": "stock_atual", "soma": 920.0, "media": 460.0}, {"coluna": "valor", "soma": 75.4, "media": 75.4}, {"coluna": "quantidade", "soma": 510.0, "media": 255.0}], "serie": [{"data": "2026-11-10", "valor": 920.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor", "id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total"], "linhas": [{"codigo_produto": "P001", "descricao": "Areia fina", "armazem": "Lousado", "stock_atual": 120.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": "P003", "descricao": "Telha cerâmica", "armazem": "Lousado", "stock_atual": 800.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": "Compra de argamassa para obra", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 75.4, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 1.0, "data_venda": "2026-11-01", "cliente": "Ana Silva", "produto": "Cimento 25kg", "quantidade": 10.0, "valor_total": 1250.0}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 1, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 2.0, "data_venda": "2026-11-02", "cliente": "Bruno Costa", "produto": "Tijolo", "quantidade": 500.0, "valor_total": 890.5}]}, {"chave": "vendas", "nome": "Vendas", "cor": {"claro": "#1baf7a", "escuro": "#199e70"}, "total": 4, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "quantidade", "soma": 7.0, "media": 1.75}, {"coluna": "valor_total", "soma": 98485.9, "media": 24621.475}], "serie": [{"data": "2026-11-03", "valor": -45.0}, {"data": "2026-11-04", "valor": 320.0}, {"data": "2026-11-05", "valor": 210.9}, {"data": "2026-11-06", "valor": 98000.0}], "serie_data": "data_venda", "serie_valor": "valor_total", "colunas": ["id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total", "outlier", "arquivo_origem"], "linhas": [{"id_venda": 3, "data_venda": "2026-11-03", "cliente": "Carla Dias", "produto": "Desconto cliente fiel", "quantidade": 1, "valor_total": -45.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 4, "data_venda": "2026-11-04", "cliente": "Duarte Lopes", "produto": "Fatura serviço", "quantidade": 1, "valor_total": 320.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 5, "data_venda": "2026-11-05", "cliente": "Eva Martins", "produto": "Pedido online", "quantidade": 3, "valor_total": 210.9, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 6, "data_venda": "2026-11-06", "cliente": "Filipe Rocha", "produto": "Pedido grande", "quantidade": 2, "valor_total": 98000.0, "outlier": 1, "arquivo_origem": "vendas_novembro.csv"}]}, {"chave": "estoque", "nome": "Estoque", "cor": {"claro": "#2a78d6", "escuro": "#3987e5"}, "total": 4, "outliers": 1, "arquivos": 2, "metricas": [{"coluna": "stock_atual", "soma": 3505.0, "media": 1168.3333333333333}, {"coluna": "valor", "soma": 12.0, "media": 12.0}], "serie": [{"data": "2026-11-10", "valor": 3445.0}, {"data": "2026-11-11", "valor": 60.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor"], "linhas": [{"codigo_produto": "P002", "descricao": "Lote parafusos", "armazem": "Famalicão", "stock_atual": 3400.0, "data_inventario": "2026-11-10", "outlier": 1, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P004", "descricao": "Tinta branca 5L", "armazem": "Braga", "stock_atual": 45.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P005", "descricao": "Luvas", "armazem": "Braga", "stock_atual": 60.0, "data_inventario": "2026-11-11", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": null, "descricao": "Reposição de prateleira", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 12.0}]}, {"chave": "outros", "nome": "Outros", "cor": {"claro": "#898781", "escuro": "#898781"}, "total": 2, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "valor", "soma": 1200.0, "media": 600.0}], "serie": [], "serie_data": null, "serie_valor": null, "colunas": ["descricao", "valor", "outlier", "arquivo_origem"], "linhas": [{"descricao": "Reunião com equipa de marketing", "valor": 0.0, "outlier": 0, "arquivo_origem": "registos_diversos.json"}, {"descricao": "Licença de software anual", "valor": 1200.0, "outlier": 1, "arquivo_origem": "registos_diversos.json"}]}], "importacoes": [{"id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "duplicado", "linhas_lidas": 0, "linhas_gravadas": 0, "mensagem": "igual à importação nº 3 (vendas_novembro.csv)"}, {"id": 3, "nome_arquivo": "vendas_novembro.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 8, "linhas_gravadas": 6, "mensagem": "ok"}, {"id": 2, "nome_arquivo": "registos_diversos.json", "hash_arquivo": "9c5dfd52cb0920004ce5428d898a3e258f2d64f98d2590bf2011d872ca0bc57b", "tamanho_bytes": 408, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 4, "linhas_gravadas": 4, "mensagem": "ok"}, {"id": 1, "nome_arquivo": "inventario_armazem.xlsx", "hash_arquivo": "f079c14ff28afff098b28a8556b40d3a5af550ebc0c46ba7888682dd05fcd7cb", "tamanho_bytes": 5232, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 5, "linhas_gravadas": 5, "mensagem": "ok"}], "historico": [{"id": 15, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "exportacao_txt", "importacao_id": null, "nome_arquivo": null, "detalhe": "[\"saida/txt/2026-11-16_152039/construcao.txt\", \"saida/txt/2026-11-16_152039/estoque.txt\", \"saida/txt/2026-11-16_152039/outros.txt\", \"saida/txt/2026-11-16_152039/vendas.txt\"]"}, {"id": 14, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "duplicado_nao_processado", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": "{\"hash\": \"8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d\", \"importacao_original\": 3}"}, {"id": 13, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": null}, {"id": 12, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_lidas\": 8, \"linhas_gravadas\": 6}"}, {"id": 11, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"construcao\": 2, \"vendas\": 4}"}, {"id": 10, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_antes\": 8, \"padronizar_colunas\": \"6 nome(s) de coluna padronizados → ['id_venda', 'data_venda', 'cliente', 'produto', 'quantidade', 'valor_total']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"1 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"1 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_venda']\", \"converter_numeros\": \"colunas convertidas para número: ['id_venda', 'quantidade', 'valor_total']\", \"marcar_outliers\": \"2 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 6}"}, {"id": 9, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": null}, {"id": 8, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_lidas\": 4, \"linhas_gravadas\": 4}"}, {"id": 7, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"construcao\": 1, \"estoque\": 1, \"outros\": 2}"}, {"id": 6, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_antes\": 4, \"padronizar_colunas\": \"0 nome(s) de coluna padronizados → ['descricao', 'valor', 'categoria']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: nenhuma\", \"converter_numeros\": \"colunas convertidas para número: ['valor']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 4}"}, {"id": 5, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": null}, {"id": 4, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_lidas\": 5, \"linhas_gravadas\": 5}"}, {"id": 3, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"construcao\": 2, \"estoque\": 3}"}, {"id": 2, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_antes\": 5, \"padronizar_colunas\": \"5 nome(s) de coluna padronizados → ['codigo_produto', 'descricao', 'armazem', 'stock_atual', 'data_inventario']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_inventario']\", \"converter_numeros\": \"colunas convertidas para número: ['stock_atual']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 5}"}, {"id": 1, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": null}], "resumo": "RESUMO AUTOMÁTICO — 16/11/2026 15:20\n\n== ESTATÍSTICAS (local) ==\n### Construção (tabela dados_construcao)\nRegistos: 5 | Arquivos de origem: 3\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P001 (1), P003 (1)\n  descricao: mais frequentes → Areia fina (1), Telha cerâmica (1), Compra de argamassa para obra (1)\n  armazem: mais frequentes → Lousado (2)\n  stock_atual: soma=920.00 | média=460.00 | mediana=460.00 | mín=120.00 | máx=800.00\n  data_inventario: de 2026-11-10 a 2026-11-10\n  valor: soma=75.40 | média=75.40 | mediana=75.40 | mín=75.40 | máx=75.40\n  data_venda: de 2026-11-01 a 2026-11-02\n  cliente: mais frequentes → Ana Silva (1), Bruno Costa (1)\n  produto: mais frequentes → Cimento 25kg (1), Tijolo (1)\n  quantidade: soma=510.00 | média=255.00 | mediana=255.00 | mín=10.00 | máx=500.00\n  valor_total: soma=2,140.50 | média=1,070.25 | mediana=1,070.25 | mín=890.50 | máx=1,250.00\n\n### Estoque (tabela dados_estoque)\nRegistos: 4 | Arquivos de origem: 2\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P002 (1), P004 (1), P005 (1)\n  descricao: mais frequentes → Lote parafusos (1), Tinta branca 5L (1), Luvas (1)\n  armazem: mais frequentes → Braga (2), Famalicão (1)\n  stock_atual: soma=3,505.00 | média=1,168.33 | mediana=60.00 | mín=45.00 | máx=3,400.00\n  data_inventario: de 2026-11-10 a 2026-11-11\n  valor: soma=12.00 | média=12.00 | mediana=12.00 | mín=12.00 | máx=12.00\n\n### Outros (tabela dados_outros)\nRegistos: 2 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  descricao: mais frequentes → Reunião com equipa de marketing (1), Licença de software anual (1)\n  valor: soma=1,200.00 | média=600.00 | mediana=600.00 | mín=0.00 | máx=1,200.00\n\n### Vendas (tabela dados_vendas)\nRegistos: 4 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  data_venda: de 2026-11-03 a 2026-11-06\n  cliente: mais frequentes → Carla Dias (1), Duarte Lopes (1), Eva Martins (1)\n  produto: mais frequentes → Desconto cliente fiel (1), Fatura serviço (1), Pedido online (1)\n  quantidade: soma=7.00 | média=1.75 | mediana=1.50 | mín=1.00 | máx=3.00\n  valor_total: soma=98,485.90 | média=24,621.47 | mediana=265.45 | mín=-45.00 | máx=98,000.00\n", "resumo_ia": "", "titulo": "Painel de Gestão", "empresa": ""};
+const D = {"gerado_em": "16/11/2026 16:48", "kpis": {"recebidos": 4, "processados": 3, "duplicados": 1, "erros": 0, "linhas_lidas": 17, "registos": 15, "outliers": 4, "categorias": 4, "exportacoes": 1, "resumos": 1}, "ia": {"disponivel": false, "motivo": "biblioteca 'anthropic' não instalada → pip install anthropic", "modelo": "claude-opus-5-5"}, "etapas_ativas": {"verificar_duplicidade": true, "limpeza": true, "classificacao": true, "armazenamento_sql": true, "exportacao_txt": true, "historico": true, "integracao_ia": true, "dashboard": true}, "categorias": [{"chave": "construcao", "nome": "Construção", "cor": {"claro": "#eb6834", "escuro": "#d95926"}, "total": 5, "outliers": 1, "arquivos": 3, "metricas": [{"coluna": "stock_atual", "soma": 920.0, "media": 460.0}, {"coluna": "valor", "soma": 75.4, "media": 75.4}, {"coluna": "quantidade", "soma": 510.0, "media": 255.0}], "serie": [{"data": "2026-11-10", "valor": 920.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor", "id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total"], "linhas": [{"codigo_produto": "P001", "descricao": "Areia fina", "armazem": "Lousado", "stock_atual": 120.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": "P003", "descricao": "Telha cerâmica", "armazem": "Lousado", "stock_atual": 800.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": "Compra de argamassa para obra", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 75.4, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 1.0, "data_venda": "2026-11-01", "cliente": "Ana Silva", "produto": "Cimento 25kg", "quantidade": 10.0, "valor_total": 1250.0}, {"codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 1, "arquivo_origem": "vendas_novembro.csv", "valor": null, "id_venda": 2.0, "data_venda": "2026-11-02", "cliente": "Bruno Costa", "produto": "Tijolo", "quantidade": 500.0, "valor_total": 890.5}]}, {"chave": "vendas", "nome": "Vendas", "cor": {"claro": "#1baf7a", "escuro": "#199e70"}, "total": 4, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "quantidade", "soma": 7.0, "media": 1.75}, {"coluna": "valor_total", "soma": 98485.9, "media": 24621.475}], "serie": [{"data": "2026-11-03", "valor": -45.0}, {"data": "2026-11-04", "valor": 320.0}, {"data": "2026-11-05", "valor": 210.9}, {"data": "2026-11-06", "valor": 98000.0}], "serie_data": "data_venda", "serie_valor": "valor_total", "colunas": ["id_venda", "data_venda", "cliente", "produto", "quantidade", "valor_total", "outlier", "arquivo_origem"], "linhas": [{"id_venda": 3, "data_venda": "2026-11-03", "cliente": "Carla Dias", "produto": "Desconto cliente fiel", "quantidade": 1, "valor_total": -45.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 4, "data_venda": "2026-11-04", "cliente": "Duarte Lopes", "produto": "Fatura serviço", "quantidade": 1, "valor_total": 320.0, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 5, "data_venda": "2026-11-05", "cliente": "Eva Martins", "produto": "Pedido online", "quantidade": 3, "valor_total": 210.9, "outlier": 0, "arquivo_origem": "vendas_novembro.csv"}, {"id_venda": 6, "data_venda": "2026-11-06", "cliente": "Filipe Rocha", "produto": "Pedido grande", "quantidade": 2, "valor_total": 98000.0, "outlier": 1, "arquivo_origem": "vendas_novembro.csv"}]}, {"chave": "estoque", "nome": "Estoque", "cor": {"claro": "#2a78d6", "escuro": "#3987e5"}, "total": 4, "outliers": 1, "arquivos": 2, "metricas": [{"coluna": "stock_atual", "soma": 3505.0, "media": 1168.3333333333333}, {"coluna": "valor", "soma": 12.0, "media": 12.0}], "serie": [{"data": "2026-11-10", "valor": 3445.0}, {"data": "2026-11-11", "valor": 60.0}], "serie_data": "data_inventario", "serie_valor": "stock_atual", "colunas": ["codigo_produto", "descricao", "armazem", "stock_atual", "data_inventario", "outlier", "arquivo_origem", "valor"], "linhas": [{"codigo_produto": "P002", "descricao": "Lote parafusos", "armazem": "Famalicão", "stock_atual": 3400.0, "data_inventario": "2026-11-10", "outlier": 1, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P004", "descricao": "Tinta branca 5L", "armazem": "Braga", "stock_atual": 45.0, "data_inventario": "2026-11-10", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": "P005", "descricao": "Luvas", "armazem": "Braga", "stock_atual": 60.0, "data_inventario": "2026-11-11", "outlier": 0, "arquivo_origem": "inventario_armazem.xlsx", "valor": null}, {"codigo_produto": null, "descricao": "Reposição de prateleira", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "arquivo_origem": "registos_diversos.json", "valor": 12.0}]}, {"chave": "outros", "nome": "Outros", "cor": {"claro": "#898781", "escuro": "#898781"}, "total": 2, "outliers": 1, "arquivos": 1, "metricas": [{"coluna": "valor", "soma": 1200.0, "media": 600.0}], "serie": [], "serie_data": null, "serie_valor": null, "colunas": ["descricao", "valor", "outlier", "arquivo_origem"], "linhas": [{"descricao": "Reunião com equipa de marketing", "valor": 0.0, "outlier": 0, "arquivo_origem": "registos_diversos.json"}, {"descricao": "Licença de software anual", "valor": 1200.0, "outlier": 1, "arquivo_origem": "registos_diversos.json"}]}], "importacoes": [{"id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "duplicado", "linhas_lidas": 0, "linhas_gravadas": 0, "mensagem": "igual à importação nº 3 (vendas_novembro.csv)"}, {"id": 3, "nome_arquivo": "vendas_novembro.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 8, "linhas_gravadas": 6, "mensagem": "ok"}, {"id": 2, "nome_arquivo": "registos_diversos.json", "hash_arquivo": "9c5dfd52cb0920004ce5428d898a3e258f2d64f98d2590bf2011d872ca0bc57b", "tamanho_bytes": 408, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 4, "linhas_gravadas": 4, "mensagem": "ok"}, {"id": 1, "nome_arquivo": "inventario_armazem.xlsx", "hash_arquivo": "f079c14ff28afff098b28a8556b40d3a5af550ebc0c46ba7888682dd05fcd7cb", "tamanho_bytes": 5232, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 5, "linhas_gravadas": 5, "mensagem": "ok"}], "historico": [{"id": 15, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "exportacao_txt", "importacao_id": null, "nome_arquivo": null, "detalhe": "[\"saida/txt/2026-11-16_152039/construcao.txt\", \"saida/txt/2026-11-16_152039/estoque.txt\", \"saida/txt/2026-11-16_152039/outros.txt\", \"saida/txt/2026-11-16_152039/vendas.txt\"]"}, {"id": 14, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "duplicado_nao_processado", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": "{\"hash\": \"8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d\", \"importacao_original\": 3}"}, {"id": 13, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 4.0, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": null}, {"id": 12, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_lidas\": 8, \"linhas_gravadas\": 6}"}, {"id": 11, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"construcao\": 2, \"vendas\": 4}"}, {"id": 10, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_antes\": 8, \"padronizar_colunas\": \"6 nome(s) de coluna padronizados → ['id_venda', 'data_venda', 'cliente', 'produto', 'quantidade', 'valor_total']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"1 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"1 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_venda']\", \"converter_numeros\": \"colunas convertidas para número: ['id_venda', 'quantidade', 'valor_total']\", \"marcar_outliers\": \"2 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 6}"}, {"id": 9, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 3.0, "nome_arquivo": "vendas_novembro.csv", "detalhe": null}, {"id": 8, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_lidas\": 4, \"linhas_gravadas\": 4}"}, {"id": 7, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"construcao\": 1, \"estoque\": 1, \"outros\": 2}"}, {"id": 6, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_antes\": 4, \"padronizar_colunas\": \"0 nome(s) de coluna padronizados → ['descricao', 'valor', 'categoria']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: nenhuma\", \"converter_numeros\": \"colunas convertidas para número: ['valor']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 4}"}, {"id": 5, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 2.0, "nome_arquivo": "registos_diversos.json", "detalhe": null}, {"id": 4, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_lidas\": 5, \"linhas_gravadas\": 5}"}, {"id": 3, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"construcao\": 2, \"estoque\": 3}"}, {"id": 2, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_antes\": 5, \"padronizar_colunas\": \"5 nome(s) de coluna padronizados → ['codigo_produto', 'descricao', 'armazem', 'stock_atual', 'data_inventario']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_inventario']\", \"converter_numeros\": \"colunas convertidas para número: ['stock_atual']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 5}"}, {"id": 1, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 1.0, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": null}], "resumo": "RESUMO AUTOMÁTICO — 16/11/2026 15:20\n\n== ESTATÍSTICAS (local) ==\n### Construção (tabela dados_construcao)\nRegistos: 5 | Arquivos de origem: 3\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P001 (1), P003 (1)\n  descricao: mais frequentes → Areia fina (1), Telha cerâmica (1), Compra de argamassa para obra (1)\n  armazem: mais frequentes → Lousado (2)\n  stock_atual: soma=920.00 | média=460.00 | mediana=460.00 | mín=120.00 | máx=800.00\n  data_inventario: de 2026-11-10 a 2026-11-10\n  valor: soma=75.40 | média=75.40 | mediana=75.40 | mín=75.40 | máx=75.40\n  data_venda: de 2026-11-01 a 2026-11-02\n  cliente: mais frequentes → Ana Silva (1), Bruno Costa (1)\n  produto: mais frequentes → Cimento 25kg (1), Tijolo (1)\n  quantidade: soma=510.00 | média=255.00 | mediana=255.00 | mín=10.00 | máx=500.00\n  valor_total: soma=2,140.50 | média=1,070.25 | mediana=1,070.25 | mín=890.50 | máx=1,250.00\n\n### Estoque (tabela dados_estoque)\nRegistos: 4 | Arquivos de origem: 2\nLinhas marcadas como outlier: 1\n  codigo_produto: mais frequentes → P002 (1), P004 (1), P005 (1)\n  descricao: mais frequentes → Lote parafusos (1), Tinta branca 5L (1), Luvas (1)\n  armazem: mais frequentes → Braga (2), Famalicão (1)\n  stock_atual: soma=3,505.00 | média=1,168.33 | mediana=60.00 | mín=45.00 | máx=3,400.00\n  data_inventario: de 2026-11-10 a 2026-11-11\n  valor: soma=12.00 | média=12.00 | mediana=12.00 | mín=12.00 | máx=12.00\n\n### Outros (tabela dados_outros)\nRegistos: 2 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  descricao: mais frequentes → Reunião com equipa de marketing (1), Licença de software anual (1)\n  valor: soma=1,200.00 | média=600.00 | mediana=600.00 | mín=0.00 | máx=1,200.00\n\n### Vendas (tabela dados_vendas)\nRegistos: 4 | Arquivos de origem: 1\nLinhas marcadas como outlier: 1\n  data_venda: de 2026-11-03 a 2026-11-06\n  cliente: mais frequentes → Carla Dias (1), Duarte Lopes (1), Eva Martins (1)\n  produto: mais frequentes → Desconto cliente fiel (1), Fatura serviço (1), Pedido online (1)\n  quantidade: soma=7.00 | média=1.75 | mediana=1.50 | mín=1.00 | máx=3.00\n  valor_total: soma=98,485.90 | média=24,621.47 | mediana=265.45 | mín=-45.00 | máx=98,000.00\n", "resumo_ia": "", "titulo": "Painel de Gestão", "empresa": "", "base": [{"nome": "dados_construcao", "rotulo": "Construção", "editavel": true, "colunas": [{"nome": "codigo_produto", "tipo": "TEXT"}, {"nome": "descricao", "tipo": "TEXT"}, {"nome": "armazem", "tipo": "TEXT"}, {"nome": "stock_atual", "tipo": "INTEGER"}, {"nome": "data_inventario", "tipo": "TEXT"}, {"nome": "outlier", "tipo": "INTEGER"}, {"nome": "outlier_colunas", "tipo": "TEXT"}, {"nome": "categoria", "tipo": "TEXT"}, {"nome": "importacao_id", "tipo": "INTEGER"}, {"nome": "arquivo_origem", "tipo": "TEXT"}, {"nome": "data_importacao", "tipo": "TEXT"}, {"nome": "valor", "tipo": "REAL"}, {"nome": "id_venda", "tipo": "INTEGER"}, {"nome": "data_venda", "tipo": "TEXT"}, {"nome": "cliente", "tipo": "TEXT"}, {"nome": "produto", "tipo": "TEXT"}, {"nome": "quantidade", "tipo": "INTEGER"}, {"nome": "valor_total", "tipo": "REAL"}], "total": 5, "linhas": [{"_rowid": 1, "codigo_produto": "P001", "descricao": "Areia fina", "armazem": "Lousado", "stock_atual": 120, "data_inventario": "2026-11-10", "outlier": 0, "outlier_colunas": "", "categoria": "construcao", "importacao_id": 1, "arquivo_origem": "inventario_armazem.xlsx", "data_importacao": "2026-11-16T15:20:39", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"_rowid": 2, "codigo_produto": "P003", "descricao": "Telha cerâmica", "armazem": "Lousado", "stock_atual": 800, "data_inventario": "2026-11-10", "outlier": 0, "outlier_colunas": "", "categoria": "construcao", "importacao_id": 1, "arquivo_origem": "inventario_armazem.xlsx", "data_importacao": "2026-11-16T15:20:39", "valor": null, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"_rowid": 3, "codigo_produto": null, "descricao": "Compra de argamassa para obra", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "outlier_colunas": "", "categoria": "construcao", "importacao_id": 2, "arquivo_origem": "registos_diversos.json", "data_importacao": "2026-11-16T15:20:39", "valor": 75.4, "id_venda": null, "data_venda": null, "cliente": null, "produto": null, "quantidade": null, "valor_total": null}, {"_rowid": 4, "codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "outlier_colunas": "", "categoria": "construcao", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39", "valor": null, "id_venda": 1, "data_venda": "2026-11-01", "cliente": "Ana Silva", "produto": "Cimento 25kg", "quantidade": 10, "valor_total": 1250.0}, {"_rowid": 5, "codigo_produto": null, "descricao": null, "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 1, "outlier_colunas": "quantidade;", "categoria": "construcao", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39", "valor": null, "id_venda": 2, "data_venda": "2026-11-02", "cliente": "Bruno Costa", "produto": "Tijolo", "quantidade": 500, "valor_total": 890.5}]}, {"nome": "dados_estoque", "rotulo": "Estoque", "editavel": true, "colunas": [{"nome": "codigo_produto", "tipo": "TEXT"}, {"nome": "descricao", "tipo": "TEXT"}, {"nome": "armazem", "tipo": "TEXT"}, {"nome": "stock_atual", "tipo": "INTEGER"}, {"nome": "data_inventario", "tipo": "TEXT"}, {"nome": "outlier", "tipo": "INTEGER"}, {"nome": "outlier_colunas", "tipo": "TEXT"}, {"nome": "categoria", "tipo": "TEXT"}, {"nome": "importacao_id", "tipo": "INTEGER"}, {"nome": "arquivo_origem", "tipo": "TEXT"}, {"nome": "data_importacao", "tipo": "TEXT"}, {"nome": "valor", "tipo": "REAL"}], "total": 4, "linhas": [{"_rowid": 1, "codigo_produto": "P002", "descricao": "Lote parafusos", "armazem": "Famalicão", "stock_atual": 3400, "data_inventario": "2026-11-10", "outlier": 1, "outlier_colunas": "stock_atual;", "categoria": "estoque", "importacao_id": 1, "arquivo_origem": "inventario_armazem.xlsx", "data_importacao": "2026-11-16T15:20:39", "valor": null}, {"_rowid": 2, "codigo_produto": "P004", "descricao": "Tinta branca 5L", "armazem": "Braga", "stock_atual": 45, "data_inventario": "2026-11-10", "outlier": 0, "outlier_colunas": "", "categoria": "estoque", "importacao_id": 1, "arquivo_origem": "inventario_armazem.xlsx", "data_importacao": "2026-11-16T15:20:39", "valor": null}, {"_rowid": 3, "codigo_produto": "P005", "descricao": "Luvas", "armazem": "Braga", "stock_atual": 60, "data_inventario": "2026-11-11", "outlier": 0, "outlier_colunas": "", "categoria": "estoque", "importacao_id": 1, "arquivo_origem": "inventario_armazem.xlsx", "data_importacao": "2026-11-16T15:20:39", "valor": null}, {"_rowid": 4, "codigo_produto": null, "descricao": "Reposição de prateleira", "armazem": null, "stock_atual": null, "data_inventario": null, "outlier": 0, "outlier_colunas": "", "categoria": "estoque", "importacao_id": 2, "arquivo_origem": "registos_diversos.json", "data_importacao": "2026-11-16T15:20:39", "valor": 12.0}]}, {"nome": "dados_outros", "rotulo": "Outros", "editavel": true, "colunas": [{"nome": "descricao", "tipo": "TEXT"}, {"nome": "valor", "tipo": "REAL"}, {"nome": "categoria", "tipo": "TEXT"}, {"nome": "outlier", "tipo": "INTEGER"}, {"nome": "outlier_colunas", "tipo": "TEXT"}, {"nome": "importacao_id", "tipo": "INTEGER"}, {"nome": "arquivo_origem", "tipo": "TEXT"}, {"nome": "data_importacao", "tipo": "TEXT"}], "total": 2, "linhas": [{"_rowid": 1, "descricao": "Reunião com equipa de marketing", "valor": 0.0, "categoria": "outros", "outlier": 0, "outlier_colunas": "", "importacao_id": 2, "arquivo_origem": "registos_diversos.json", "data_importacao": "2026-11-16T15:20:39"}, {"_rowid": 2, "descricao": "Licença de software anual", "valor": 1200.0, "categoria": "outros", "outlier": 1, "outlier_colunas": "valor;", "importacao_id": 2, "arquivo_origem": "registos_diversos.json", "data_importacao": "2026-11-16T15:20:39"}]}, {"nome": "dados_vendas", "rotulo": "Vendas", "editavel": true, "colunas": [{"nome": "id_venda", "tipo": "INTEGER"}, {"nome": "data_venda", "tipo": "TEXT"}, {"nome": "cliente", "tipo": "TEXT"}, {"nome": "produto", "tipo": "TEXT"}, {"nome": "quantidade", "tipo": "INTEGER"}, {"nome": "valor_total", "tipo": "REAL"}, {"nome": "outlier", "tipo": "INTEGER"}, {"nome": "outlier_colunas", "tipo": "TEXT"}, {"nome": "categoria", "tipo": "TEXT"}, {"nome": "importacao_id", "tipo": "INTEGER"}, {"nome": "arquivo_origem", "tipo": "TEXT"}, {"nome": "data_importacao", "tipo": "TEXT"}], "total": 4, "linhas": [{"_rowid": 1, "id_venda": 3, "data_venda": "2026-11-03", "cliente": "Carla Dias", "produto": "Desconto cliente fiel", "quantidade": 1, "valor_total": -45.0, "outlier": 0, "outlier_colunas": "", "categoria": "vendas", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39"}, {"_rowid": 2, "id_venda": 4, "data_venda": "2026-11-04", "cliente": "Duarte Lopes", "produto": "Fatura serviço", "quantidade": 1, "valor_total": 320.0, "outlier": 0, "outlier_colunas": "", "categoria": "vendas", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39"}, {"_rowid": 3, "id_venda": 5, "data_venda": "2026-11-05", "cliente": "Eva Martins", "produto": "Pedido online", "quantidade": 3, "valor_total": 210.9, "outlier": 0, "outlier_colunas": "", "categoria": "vendas", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39"}, {"_rowid": 4, "id_venda": 6, "data_venda": "2026-11-06", "cliente": "Filipe Rocha", "produto": "Pedido grande", "quantidade": 2, "valor_total": 98000.0, "outlier": 1, "outlier_colunas": "valor_total;", "categoria": "vendas", "importacao_id": 3, "arquivo_origem": "vendas_novembro.csv", "data_importacao": "2026-11-16T15:20:39"}]}, {"nome": "controle_importacao", "rotulo": "Controle de importação", "editavel": false, "colunas": [{"nome": "id", "tipo": "INTEGER"}, {"nome": "nome_arquivo", "tipo": "TEXT"}, {"nome": "hash_arquivo", "tipo": "TEXT"}, {"nome": "tamanho_bytes", "tipo": "INTEGER"}, {"nome": "data_recebimento", "tipo": "TEXT"}, {"nome": "data_conclusao", "tipo": "TEXT"}, {"nome": "status", "tipo": "TEXT"}, {"nome": "linhas_lidas", "tipo": "INTEGER"}, {"nome": "linhas_gravadas", "tipo": "INTEGER"}, {"nome": "mensagem", "tipo": "TEXT"}], "total": 4, "linhas": [{"_rowid": 1, "id": 1, "nome_arquivo": "inventario_armazem.xlsx", "hash_arquivo": "f079c14ff28afff098b28a8556b40d3a5af550ebc0c46ba7888682dd05fcd7cb", "tamanho_bytes": 5232, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 5, "linhas_gravadas": 5, "mensagem": "ok"}, {"_rowid": 2, "id": 2, "nome_arquivo": "registos_diversos.json", "hash_arquivo": "9c5dfd52cb0920004ce5428d898a3e258f2d64f98d2590bf2011d872ca0bc57b", "tamanho_bytes": 408, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 4, "linhas_gravadas": 4, "mensagem": "ok"}, {"_rowid": 3, "id": 3, "nome_arquivo": "vendas_novembro.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "processado", "linhas_lidas": 8, "linhas_gravadas": 6, "mensagem": "ok"}, {"_rowid": 4, "id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "hash_arquivo": "8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d", "tamanho_bytes": 442, "data_recebimento": "2026-11-16T15:20:39", "data_conclusao": "2026-11-16T15:20:39", "status": "duplicado", "linhas_lidas": 0, "linhas_gravadas": 0, "mensagem": "igual à importação nº 3 (vendas_novembro.csv)"}]}, {"nome": "historico", "rotulo": "Histórico (auditoria)", "editavel": false, "colunas": [{"nome": "id", "tipo": "INTEGER"}, {"nome": "data_hora", "tipo": "TEXT"}, {"nome": "tipo_evento", "tipo": "TEXT"}, {"nome": "importacao_id", "tipo": "INTEGER"}, {"nome": "nome_arquivo", "tipo": "TEXT"}, {"nome": "detalhe", "tipo": "TEXT"}], "total": 15, "linhas": [{"_rowid": 15, "id": 15, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "exportacao_txt", "importacao_id": null, "nome_arquivo": null, "detalhe": "[\"saida/txt/2026-11-16_152039/construcao.txt\", \"saida/txt/2026-11-16_152039/estoque.txt\", \"saida/txt/2026-11-16_152039/outros.txt\", \"saida/txt/2026-11-16_152039/vendas.txt\"]"}, {"_rowid": 14, "id": 14, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "duplicado_nao_processado", "importacao_id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": "{\"hash\": \"8d99fa412992dda084680c17985715981b3784a9d7b1b8c871be8fbbfe79029d\", \"importacao_original\": 3}"}, {"_rowid": 13, "id": 13, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 4, "nome_arquivo": "vendas_novembro_copia.csv", "detalhe": null}, {"_rowid": 12, "id": 12, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 3, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_lidas\": 8, \"linhas_gravadas\": 6}"}, {"_rowid": 11, "id": 11, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 3, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"construcao\": 2, \"vendas\": 4}"}, {"_rowid": 10, "id": 10, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 3, "nome_arquivo": "vendas_novembro.csv", "detalhe": "{\"linhas_antes\": 8, \"padronizar_colunas\": \"6 nome(s) de coluna padronizados → ['id_venda', 'data_venda', 'cliente', 'produto', 'quantidade', 'valor_total']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"1 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"1 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_venda']\", \"converter_numeros\": \"colunas convertidas para número: ['id_venda', 'quantidade', 'valor_total']\", \"marcar_outliers\": \"2 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 6}"}, {"_rowid": 9, "id": 9, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 3, "nome_arquivo": "vendas_novembro.csv", "detalhe": null}, {"_rowid": 8, "id": 8, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 2, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_lidas\": 4, \"linhas_gravadas\": 4}"}, {"_rowid": 7, "id": 7, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 2, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"construcao\": 1, \"estoque\": 1, \"outros\": 2}"}, {"_rowid": 6, "id": 6, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 2, "nome_arquivo": "registos_diversos.json", "detalhe": "{\"linhas_antes\": 4, \"padronizar_colunas\": \"0 nome(s) de coluna padronizados → ['descricao', 'valor', 'categoria']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: nenhuma\", \"converter_numeros\": \"colunas convertidas para número: ['valor']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 4}"}, {"_rowid": 5, "id": 5, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 2, "nome_arquivo": "registos_diversos.json", "detalhe": null}, {"_rowid": 4, "id": 4, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "processado", "importacao_id": 1, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_lidas\": 5, \"linhas_gravadas\": 5}"}, {"_rowid": 3, "id": 3, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "classificacao", "importacao_id": 1, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"construcao\": 2, \"estoque\": 3}"}, {"_rowid": 2, "id": 2, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "limpeza", "importacao_id": 1, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": "{\"linhas_antes\": 5, \"padronizar_colunas\": \"5 nome(s) de coluna padronizados → ['codigo_produto', 'descricao', 'armazem', 'stock_atual', 'data_inventario']\", \"remover_espacos\": \"espaços extra removidos e valores vazios uniformizados\", \"remover_linhas_vazias\": \"0 linha(s) totalmente vazia(s) removida(s)\", \"remover_duplicados\": \"0 linha(s) duplicada(s) removida(s)\", \"converter_datas\": \"colunas de data convertidas para AAAA-MM-DD: ['data_inventario']\", \"converter_numeros\": \"colunas convertidas para número: ['stock_atual']\", \"marcar_outliers\": \"1 linha(s) marcada(s) como outlier (IQR × 1.5) — não foram apagadas\", \"preencher_texto_vazio\": \"textos vazios preenchidos com ''\", \"linhas_depois\": 5}"}, {"_rowid": 1, "id": 1, "data_hora": "2026-11-16T15:20:39", "tipo_evento": "recebido", "importacao_id": 1, "nome_arquivo": "inventario_armazem.xlsx", "detalhe": null}]}], "modo": "leitura", "api": false, "token": null};
 
 /* ================= utilitários ================= */
 const $ = (s) => document.querySelector(s);
@@ -781,6 +925,7 @@ const EVENTOS = {
   duplicado_nao_processado: (h) => ({ cls: "atencao", ico: "copia", txt: `<b>${esc(h.nome_arquivo)}</b> era repetido e foi ignorado` }),
   erro: (h) => ({ cls: "erro", ico: "erro", txt: h.nome_arquivo ? `<b>${esc(h.nome_arquivo)}</b> não pôde ser lido` : "Ocorreu um problema durante o tratamento" }),
   exportacao_txt: () => ({ cls: "", ico: "descarregar", txt: "Relatórios para a equipa foram gerados" }),
+  edicao_manual: (h, d) => ({ cls: "", ico: "lapis", txt: `Dados alterados manualmente${d.tabela ? ` em <b>${esc(rotuloTabela(d.tabela))}</b>` : ""}${d.registo ? ` (registo nº ${d.registo})` : ""}` }),
   classificacao_ia: (h, d) => ({ cls: "", ico: "brilho", txt: `A inteligência artificial organizou ${plural(d.linhas_movidas || 0, "registo", "registos")}` }),
 };
 function renderAtividade() {
@@ -839,11 +984,339 @@ const temaEscuro = () => { const t = document.documentElement.dataset.theme; ret
 function atualizarIconeTema() { $("#btn-tema").innerHTML = ic(temaEscuro() ? "sol" : "lua"); }
 try { const g = localStorage.getItem("painel-tema"); if (g) document.documentElement.dataset.theme = g; } catch (e) {}
 
+
+/* ================= Base de dados ================= */
+Object.assign(ICONES, {
+  base: '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/><path d="M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/>',
+  painel: '<rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/>',
+  cadeado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  lixo: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  lapis: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/>',
+  codigo: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
+  atualizar: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',
+  executar: '<path d="M7 4.5v15l12-7.5z"/>',
+});
+const DEV = D.modo === "dev" && !!D.api && !!D.token;
+const AUTOMATICAS = ["importacao_id", "data_importacao", "arquivo_origem", "outlier", "outlier_colunas", "categoria"];
+const bd = { tabela: null, pagina: 0, porPagina: 50, termo: "", ordem: null, desc: false };
+const tabelaBD = (nome) => (D.base || []).find(t => t.nome === nome);
+const rotuloTabela = (nome) => (tabelaBD(nome) || {}).rotulo || nome;
+const corTabela = (nome) => nome.startsWith("dados_") ? `var(--c-${nome.slice(6)}, var(--muted))` : "var(--muted)";
+const ehNumCol = (t, c) => /INT|REAL|NUM/.test(((t.colunas.find(x => x.nome === c) || {}).tipo) || "");
+
+let toastTimer;
+function toast(msg, erro = false) {
+  const el = $("#toast");
+  el.innerHTML = `${ic(erro ? "erro" : "ok", "sm")}<span>${esc(msg)}</span>`;
+  el.classList.toggle("erro", erro);
+  el.classList.add("ver");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("ver"), erro ? 5000 : 2600);
+}
+
+async function api(acao, corpo) {
+  let resposta, json;
+  try {
+    resposta = await fetch(`/api/${acao}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Token": D.token }, body: JSON.stringify(corpo) });
+    json = await resposta.json();
+  } catch (e) {
+    throw new Error("Sem ligação ao painel. Confirme que o comando “python main.py painel --dev” continua aberto.");
+  }
+  if (!resposta.ok || !json.ok) throw new Error(json.erro || "Não foi possível guardar.");
+  return json;
+}
+async function recarregarBase() {
+  const r = await fetch("/api/base"); const j = await r.json();
+  if (!j.ok) throw new Error(j.erro);
+  D.base = j.base;
+}
+
+function renderBDTopo() {
+  $("#base-modo").className = `modo ${DEV ? "dev" : "leitura"}`;
+  $("#base-modo").innerHTML = DEV ? `${ic("lapis", "sm")} Modo desenvolvedor` : `${ic("olho", "sm")} Modo consulta`;
+  $("#base-explica").textContent = DEV
+    ? "Pode alterar os dados aqui: duplo clique numa célula para editar. Cada alteração fica guardada no banco e registada no histórico."
+    : "Aqui pode ver todas as tabelas guardadas, pesquisar, ordenar e descarregar. Nada pode ser alterado nesta vista.";
+  const atualizar = $("#base-atualizar");
+  atualizar.hidden = !D.api;
+  atualizar.innerHTML = `${ic("atualizar", "sm")}Atualizar dados`;
+}
+
+function renderBDLista() {
+  const box = $("#base-tabelas"); box.innerHTML = "";
+  const grupos = [["Dados do negócio", (D.base || []).filter(t => t.editavel)], ["Controlo e auditoria", (D.base || []).filter(t => !t.editavel)]];
+  grupos.forEach(([titulo, lista], gi) => {
+    if (!lista.length) return;
+    if (gi) box.insertAdjacentHTML("beforeend", `<div class="sep"></div>`);
+    box.insertAdjacentHTML("beforeend", `<h3 class="mini">${titulo}</h3>`);
+    lista.forEach(t => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "tab-item"; b.style.setProperty("--c", corTabela(t.nome));
+      b.setAttribute("aria-pressed", t.nome === bd.tabela);
+      b.title = t.editavel ? t.nome : `${t.nome} — só consulta (auditoria)`;
+      b.innerHTML = `<span class="bola"></span><span>${esc(t.rotulo)}</span>${t.editavel ? "" : ic("cadeado", "sm")}<span class="n">${nf0.format(t.total)}</span>`;
+      b.addEventListener("click", () => { Object.assign(bd, { tabela: t.nome, pagina: 0, termo: "", ordem: null, desc: false }); $("#base-pesquisa").value = ""; renderBDLista(); renderBDTabela(); });
+      box.append(b);
+    });
+  });
+}
+
+function linhasBD(t) {
+  const termo = bd.termo.trim().toLowerCase();
+  let linhas = termo ? t.linhas.filter(l => Object.values(l).some(v => String(v ?? "").toLowerCase().includes(termo))) : [...t.linhas];
+  if (bd.ordem) {
+    const c = bd.ordem, s = bd.desc ? -1 : 1;
+    linhas.sort((a, b) => {
+      const x = a[c], y = b[c];
+      if (x == null || x === "") return 1; if (y == null || y === "") return -1;
+      return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "pt", { numeric: true })) * s;
+    });
+  }
+  return linhas;
+}
+
+function celulaBD(t, c, v) {
+  if (c === "outlier") return v ? `<span class="badge"><i></i>Fora do normal</span>` : "";
+  if (v == null || v === "") return `<span style="color:var(--muted)">—</span>`;
+  if (typeof v === "number") return fmtCol(c, v);
+  if (/^\d{4}-\d{2}-\d{2}/.test(v)) return dataPT(v);
+  const s = String(v);
+  return esc(s.length > 90 ? s.slice(0, 90) + "…" : s);
+}
+
+function renderBDTabela() {
+  const t = tabelaBD(bd.tabela);
+  if (!t) { $("#base-titulo").textContent = "Sem tabelas"; $("#base-tabela").innerHTML = ""; return; }
+  const editar = DEV && t.editavel;
+  $("#base-titulo").textContent = t.rotulo;
+  $("#base-desc").textContent = `${plural(t.total, "registo", "registos")} · ${!t.editavel ? "tabela de auditoria (só consulta)" : editar ? "duplo clique numa célula para editar" : "só consulta"}`;
+  $("#base-colunas").innerHTML = DEV ? t.colunas.map(c => `<span class="col-chip" title="Nome técnico: ${esc(c.nome)}"><b>${esc(c.nome)}</b> · ${esc(c.tipo.toLowerCase())}</span>`).join("") : "";
+  $("#base-colunas").hidden = !DEV;
+  const novo = $("#base-novo"); novo.hidden = !editar; novo.innerHTML = `${ic("mais", "sm")}Novo registo`;
+
+  const todas = linhasBD(t), paginas = Math.max(1, Math.ceil(todas.length / bd.porPagina));
+  bd.pagina = Math.min(bd.pagina, paginas - 1);
+  const ini = bd.pagina * bd.porPagina, pagina = todas.slice(ini, ini + bd.porPagina);
+  $("#base-contagem").textContent = bd.termo ? `${plural(todas.length, "resultado", "resultados")}` : "";
+  $("#base-vazio").hidden = todas.length > 0;
+  $("#base-tabela-box").hidden = todas.length === 0;
+
+  const tabela = $("#base-tabela");
+  tabela.classList.toggle("editavel", editar);
+  const seta = (c) => bd.ordem === c ? (bd.desc ? "▼" : "▲") : "↕";
+  tabela.innerHTML =
+    `<thead><tr><th class="fixo" title="Número interno do registo (usado para editar pela linha de comando)">Nº</th>${t.colunas.map(c =>
+      `<th data-ordem="${esc(c.nome)}" title="${esc(c.nome)} — clique para ordenar"${bd.ordem === c.nome ? ` aria-sort="${bd.desc ? "descending" : "ascending"}"` : ""}>${esc(rotulo(c.nome))}<span class="ord">${seta(c.nome)}</span></th>`).join("")}${editar ? `<th class="fixo"></th>` : ""}</tr></thead>
+     <tbody>${pagina.map(l => `<tr data-id="${l._rowid}"><td class="id">${l._rowid}</td>${t.colunas.map(c =>
+        `<td class="cel${typeof l[c.nome] === "number" ? " num" : ""}" data-col="${esc(c.nome)}">${celulaBD(t, c.nome, l[c.nome])}</td>`).join("")}${editar
+        ? `<td class="acoes-linha"><button class="icone-btn" type="button" data-apagar="${l._rowid}" title="Apagar o registo nº ${l._rowid}" aria-label="Apagar o registo nº ${l._rowid}">${ic("lixo", "sm")}</button></td>` : ""}</tr>`).join("")}</tbody>`;
+
+  const pag = $("#base-paginacao");
+  const limiteNota = t.total > t.linhas.length ? ` · a mostrar os primeiros ${nf0.format(t.linhas.length)}` : "";
+  pag.innerHTML = todas.length ? `<span>${nf0.format(ini + 1)}–${nf0.format(ini + pagina.length)} de ${nf0.format(todas.length)}${limiteNota}</span>
+    <span class="grupo"><button class="btn soft" type="button" id="pag-ant" ${bd.pagina === 0 ? "disabled" : ""}>← Anterior</button>
+    <button class="btn soft" type="button" id="pag-seg" ${bd.pagina >= paginas - 1 ? "disabled" : ""}>Seguinte →</button></span>` : "";
+  if (todas.length) {
+    $("#pag-ant").onclick = () => { bd.pagina--; renderBDTabela(); };
+    $("#pag-seg").onclick = () => { bd.pagina++; renderBDTabela(); };
+  }
+}
+
+function piscar(id) {
+  const tr = document.querySelector(`#base-tabela tr[data-id="${id}"]`);
+  if (tr) { tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash"); }
+}
+
+function iniciarEdicao(td) {
+  const t = tabelaBD(bd.tabela);
+  if (!DEV || !t.editavel || td.classList.contains("editando")) return;
+  const id = Number(td.parentElement.dataset.id), col = td.dataset.col;
+  const linha = t.linhas.find(l => l._rowid === id), original = linha[col];
+  td.classList.add("editando");
+  td.innerHTML = `<input type="text" aria-label="Novo valor para ${esc(rotulo(col))}">`;
+  const inp = td.querySelector("input");
+  inp.value = original ?? ""; inp.focus(); inp.select();
+  let terminado = false;
+  const terminar = async (guardar) => {
+    if (terminado) return; terminado = true;
+    if (!guardar || inp.value === String(original ?? "")) { renderBDTabela(); return; }
+    try {
+      const r = await api("editar", { tabela: t.nome, registo: id, alteracoes: { [col]: inp.value } });
+      Object.assign(linha, r.linha);
+      renderBDTabela(); piscar(id);
+      toast(`Registo nº ${id} guardado`);
+    } catch (e) { renderBDTabela(); toast(e.message, true); }
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); terminar(true); } if (e.key === "Escape") terminar(false); });
+  inp.addEventListener("blur", () => terminar(true));
+}
+
+async function apagarRegisto(id) {
+  const t = tabelaBD(bd.tabela);
+  if (!confirm(`Apagar o registo nº ${id} de “${t.rotulo}”?\n\nEsta ação não pode ser desfeita (fica registada no histórico).`)) return;
+  try {
+    await api("apagar", { tabela: t.nome, registo: id });
+    t.linhas = t.linhas.filter(l => l._rowid !== id); t.total--;
+    renderBDLista(); renderBDTabela();
+    toast(`Registo nº ${id} apagado`);
+  } catch (e) { toast(e.message, true); }
+}
+
+function abrirNovo() {
+  const t = tabelaBD(bd.tabela); if (!t) return;
+  const cols = t.colunas.filter(c => !AUTOMATICAS.includes(c.nome));
+  $("#novo-titulo").textContent = `Novo registo em ${t.rotulo}`;
+  $("#novo-campos").innerHTML = cols.map((c, i) => `<div class="campo"><label for="novo-${i}">${esc(rotulo(c.nome))} <small>${/INT|REAL/.test(c.tipo) ? "número" : "texto"}</small></label>
+    <input id="novo-${i}" data-col="${esc(c.nome)}" ${/INT|REAL/.test(c.tipo) ? 'inputmode="decimal"' : ""} autocomplete="off"></div>`).join("");
+  $("#dlg-novo").showModal();
+  const primeiro = $("#novo-campos input"); if (primeiro) primeiro.focus();
+}
+async function guardarNovo(ev) {
+  ev.preventDefault();
+  const t = tabelaBD(bd.tabela), valores = {};
+  document.querySelectorAll("#novo-campos input").forEach(i => { if (i.value.trim() !== "") valores[i.dataset.col] = i.value; });
+  if (!Object.keys(valores).length) { toast("Preencha pelo menos um campo.", true); return; }
+  try {
+    const r = await api("inserir", { tabela: t.nome, valores });
+    t.linhas.push(r.linha); t.total++;
+    $("#dlg-novo").close();
+    Object.assign(bd, { termo: "", ordem: null }); $("#base-pesquisa").value = "";
+    bd.pagina = Math.ceil(t.linhas.length / bd.porPagina) - 1;
+    renderBDLista(); renderBDTabela(); piscar(r.linha._rowid);
+    toast(`Registo nº ${r.linha._rowid} criado`);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function executarSQL() {
+  const sql = $("#sql-texto").value.trim(); if (!sql) return;
+  const altera = !/^\s*(select|with)\b/i.test(sql);
+  if (altera && !confirm("Esta instrução vai ALTERAR a base de dados.\n\nContinuar?")) return;
+  const msg = $("#sql-msg"), out = $("#sql-resultado");
+  msg.textContent = "A executar…"; out.innerHTML = "";
+  try {
+    const { resultado } = await api("sql", { sql });
+    if (resultado.tipo === "leitura") {
+      msg.textContent = plural(resultado.linhas.length, "linha", "linhas");
+      out.innerHTML = resultado.linhas.length ? `<div class="table-wrap"><table><thead><tr>${resultado.colunas.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${resultado.linhas.map(l => `<tr>${resultado.colunas.map(c => `<td class="${typeof l[c] === "number" ? "num" : ""}">${l[c] == null ? "—" : typeof l[c] === "number" ? num(l[c]) : esc(l[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : "";
+    } else {
+      msg.textContent = `${plural(resultado.linhas_alteradas, "linha alterada", "linhas alteradas")} ✔`;
+      await recarregarBase(); renderBDLista(); renderBDTabela();
+      toast("Alteração aplicada");
+    }
+  } catch (e) { msg.textContent = ""; toast(e.message, true); }
+}
+
+function cmd(texto) {
+  return `<div class="cmd"><code>${esc(texto)}</code><button class="copiar" type="button" data-copiar="${esc(texto)}">Copiar</button></div>`;
+}
+function renderBDAjuda() {
+  const t = tabelaBD(bd.tabela) || (D.base || []).find(x => x.editavel) || { nome: "dados_vendas", linhas: [] };
+  const nome = t.editavel ? t.nome : "dados_vendas";
+  const exemplo = (tabelaBD(nome) || t).linhas[0] || {};
+  const id = exemplo._rowid || 1;
+  const col = ((tabelaBD(nome) || t).colunas || []).map(c => c.nome).find(c => !AUTOMATICAS.includes(c) && !/^id/.test(c)) || "descricao";
+  if (!DEV) {
+    $("#ajuda-titulo").textContent = "Modo consulta";
+    $("#ajuda-sub").textContent = "Esta vista serve para observar e analisar.";
+    $("#base-ajuda").innerHTML = `<div class="formas">
+      <div class="forma"><b>${ic("lupa", "sm")} Pesquisar</b><p>Escreva na caixa de pesquisa para encontrar qualquer valor na tabela escolhida.</p></div>
+      <div class="forma"><b>${ic("grafico", "sm")} Ordenar</b><p>Clique no nome de uma coluna para ordenar. Clique outra vez para inverter a ordem.</p></div>
+      <div class="forma"><b>${ic("descarregar", "sm")} Descarregar</b><p>O botão “Descarregar para Excel” guarda a tabela (com a pesquisa aplicada).</p></div>
+    </div><div class="nota-auditoria">${ic("cadeado", "sm")} Para alterar dados, fale com o responsável técnico.</div>`;
+    return;
+  }
+  $("#ajuda-titulo").textContent = "Formas de alterar os dados";
+  $("#ajuda-sub").textContent = "Escolha a que der mais jeito — todas usam as mesmas regras e ficam registadas no histórico.";
+  $("#base-ajuda").innerHTML = `<div class="formas">
+    <div class="forma"><b>${ic("lapis", "sm")} No painel</b><p>Duplo clique numa célula, escreva e carregue <b style="display:inline">Enter</b> (Esc cancela). Use “Novo registo” para criar e o caixote para apagar.</p></div>
+    <div class="forma"><b>${ic("terminal", "sm")} Na linha de comando</b><p>Na pasta do projeto:</p>
+      ${cmd(`python main.py ver ${nome}`)}${cmd(`python main.py editar ${nome} ${id} ${col}="novo valor"`)}${cmd(`python main.py apagar ${nome} ${id}`)}</div>
+    <div class="forma"><b>${ic("codigo", "sm")} No código Python</b><p>Com o módulo <code>src/comum/editor_dados.py</code>:</p>
+      ${cmd("from src.comum import editor_dados as ed")}${cmd(`ed.atualizar_registo("${nome}", ${id}, {"${col}": "novo valor"})`)}${cmd(`ed.ler_tabela("${nome}")`)}</div>
+  </div><div class="nota-auditoria">${ic("relogio", "sm")} O controle de importação e o histórico são de auditoria: podem ser vistos, mas nunca alterados.</div>`;
+}
+
+function descarregarBD() {
+  const t = tabelaBD(bd.tabela); if (!t) return;
+  const linhas = linhasBD(t), cols = t.colunas.map(c => c.nome);
+  const cel = (v) => { if (v == null) return ""; const s = typeof v === "number" ? String(v).replace(".", ",") : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = [["Nº", ...cols.map(rotulo)].map(cel).join(";"), ...linhas.map(l => [l._rowid, ...cols.map(c => l[c])].map(cel).join(";"))].join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  link.download = `${t.nome}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function renderBD() { renderBDTopo(); renderBDLista(); renderBDTabela(); renderBDAjuda(); $("#base-sql").hidden = !DEV; }
+
+function iniciarBD() {
+  bd.tabela = ((D.base || []).find(t => t.editavel) || (D.base || [])[0] || {}).nome;
+  $("#base-pesquisa-box").insertAdjacentHTML("afterbegin", ic("lupa", "sm"));
+  $("#base-descarregar").innerHTML = `${ic("descarregar")}Descarregar para Excel`;
+  $("#sql-executar").innerHTML = `${ic("executar", "sm")}Executar`;
+  $("#base-pesquisa").addEventListener("input", e => { bd.termo = e.target.value; bd.pagina = 0; renderBDTabela(); });
+  $("#base-descarregar").addEventListener("click", descarregarBD);
+  $("#base-novo").addEventListener("click", abrirNovo);
+  $("#form-novo").addEventListener("submit", guardarNovo);
+  $("#novo-cancelar").addEventListener("click", () => $("#dlg-novo").close());
+  $("#sql-executar").addEventListener("click", executarSQL);
+  $("#sql-texto").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); executarSQL(); } });
+  $("#base-atualizar").addEventListener("click", async () => {
+    try { await recarregarBase(); renderBD(); toast("Dados atualizados"); } catch (e) { toast("Não foi possível atualizar.", true); }
+  });
+  const tabela = $("#base-tabela");
+  tabela.addEventListener("click", e => {
+    const th = e.target.closest("th[data-ordem]");
+    if (th) { const c = th.dataset.ordem; bd.desc = bd.ordem === c ? !bd.desc : false; bd.ordem = c; renderBDTabela(); return; }
+    const del = e.target.closest("[data-apagar]");
+    if (del) apagarRegisto(Number(del.dataset.apagar));
+  });
+  tabela.addEventListener("dblclick", e => { const td = e.target.closest("td.cel"); if (td) iniciarEdicao(td); });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-copiar]"); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = "Copiado ✔"; } catch (err) { b.textContent = "Selecione e copie"; }
+    setTimeout(() => (b.textContent = "Copiar"), 1500);
+  });
+}
+
+/* ================= abas ================= */
+let saudacaoPainel = "";
+function mostrarVista(vista) {
+  const base = vista === "base";
+  $("#vista-painel").hidden = base;
+  $("#vista-base").hidden = !base;
+  $("#aba-painel").setAttribute("aria-selected", String(!base));
+  $("#aba-base").setAttribute("aria-selected", String(base));
+  if (!saudacaoPainel) saudacaoPainel = $("#saudacao").innerHTML;
+  $("#saudacao").innerHTML = base
+    ? `<strong>Base de dados</strong><span>Todas as tabelas guardadas, tal como estão no banco.</span>`
+    : saudacaoPainel;
+  try { history.replaceState(null, "", base ? "#base" : "#painel"); } catch (e) {}
+  if (base) renderBD(); else { renderSituacao(); renderExplorador(); }
+}
+function iniciarAbas() {
+  $("#aba-painel").innerHTML = `${ic("painel", "sm")}Painel`;
+  $("#aba-base").innerHTML = `${ic("base", "sm")}Base de dados`;
+  document.querySelectorAll(".aba").forEach(a => a.addEventListener("click", () => mostrarVista(a.dataset.vista)));
+  $(".abas").addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const prox = $("#aba-painel").getAttribute("aria-selected") === "true" ? "base" : "painel";
+    mostrarVista(prox); $(`#aba-${prox}`).focus();
+  });
+}
+
 /* ================= arranque ================= */
 aplicarCores();
 estado.area = (D.categorias[0] || {}).chave;
 renderCabecalho(); renderKPIs(); renderAreas(); renderAvisos(); renderSituacao();
 renderChips(); renderExplorador(); renderAtividade(); renderResumo(); montarGuia();
+iniciarAbas(); iniciarBD();
+mostrarVista(location.hash === "#base" ? "base" : "painel");
 
 let vistoGuia = false; try { vistoGuia = localStorage.getItem("painel-guia-visto") === "1"; } catch (e) {}
 $("#banner").hidden = vistoGuia;

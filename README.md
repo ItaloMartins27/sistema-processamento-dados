@@ -73,10 +73,18 @@ Para usar os seus dados, coloque os arquivos (`.csv`, `.txt`, `.xlsx`, `.json`) 
 | `python main.py perguntar "total vendido por cliente?"` | Pergunta em português aos dados (IA gera o SQL) |
 | `python main.py sql "SELECT * FROM dados_vendas"` | SQL direto (só leitura) |
 | `python main.py status` | Mostra o que está ligado/desligado |
+| `python main.py painel` | Abre o painel com servidor local em **modo consulta** (só ver) |
+| `python main.py painel --dev` | Abre o painel em **modo desenvolvedor** (pode editar a base) |
+| `python main.py tabelas` | Lista as tabelas da base de dados |
+| `python main.py ver dados_vendas` | Mostra os registos, com o nº de cada um |
+| `python main.py editar dados_vendas 3 cliente="Ana"` | Altera o registo nº 3 |
+| `python main.py inserir dados_estoque descricao=Cimento stock_atual=40` | Cria um registo |
+| `python main.py apagar dados_outros 2` | Apaga o registo nº 2 (pede confirmação) |
+| `python main.py executar "UPDATE …"` | Executa SQL de alteração (pede confirmação) |
 
 ## Dashboard
 
-O painel foi pensado para **o cliente final**, incluindo quem não tem costume de mexer com tecnologia. Usa linguagem simples, não tem termos técnicos e tem **tudo numa só página**, sem separadores. É gerado automaticamente no fim de cada `python main.py` em `saida/dashboard/index.html`: um único ficheiro HTML que funciona sem internet.
+O painel foi pensado para **o cliente final**, incluindo quem não tem costume de mexer com tecnologia. Usa linguagem simples, não tem termos técnicos e a aba **Painel** tem tudo numa só página. É gerado automaticamente no fim de cada `python main.py` em `saida/dashboard/index.html`: um único ficheiro HTML que funciona sem internet.
 
 - **Saudação com resumo:** "Boa tarde! 3 ficheiros foram tratados e 15 registos ficaram organizados…"
 - **Números principais clicáveis:** ficheiros recebidos, registos organizados, total em vendas (€), repetidos ignorados e pontos para rever. Cada um leva ao detalhe.
@@ -98,6 +106,44 @@ Cada categoria tem sempre a mesma cor: **Construção** laranja/terracota, **Ven
 
 Há uma versão de demonstração, feita com os dados de exemplo, em [`docs/index.html`](docs/index.html). Basta abri-la no navegador.
 
+### Aba "Base de dados": consulta para o cliente, edição para o desenvolvedor
+
+Uma segunda aba mostra **todas as tabelas guardadas**, tal como estão no banco. Pode-se escolher a tabela, pesquisar, ordenar por coluna, mudar de página e descarregar para Excel.
+
+| | Cliente (só consulta) | Desenvolvedor |
+|---|---|---|
+| Como abrir | o ficheiro `saida/dashboard/index.html` ou `python main.py painel` | `python main.py painel --dev` |
+| Ver, pesquisar, ordenar, descarregar | ✔ | ✔ |
+| Editar uma célula (duplo clique → Enter) | — | ✔ |
+| Criar / apagar registos | — | ✔ |
+| Consola SQL | — | ✔ |
+| Nome técnico e tipo de cada coluna | — | ✔ |
+
+| Modo desenvolvedor | Modo consulta (cliente) |
+|---|---|
+| ![Base de dados — desenvolvedor](docs/img/base-dados-dev.png) | ![Base de dados — consulta](docs/img/base-dados-consulta.png) |
+
+**Três formas de alterar dados (desenvolvedor).** Todas usam as mesmas regras e ficam registadas no histórico, com o valor antes e depois:
+
+1. **No painel:** `python main.py painel --dev`, depois duplo clique numa célula.
+2. **Na linha de comando:** `python main.py editar dados_vendas 3 cliente="Ana Silva"` (ver a tabela de comandos acima).
+3. **No código Python:**
+   ```python
+   from src.comum import editor_dados as ed
+   ed.ler_tabela("dados_vendas")
+   ed.atualizar_registo("dados_vendas", 3, {"cliente": "Ana Silva"})
+   ed.inserir_registo("dados_estoque", {"descricao": "Cimento", "stock_atual": 40})
+   ed.apagar_registo("dados_outros", 2)
+   ed.executar_sql("UPDATE dados_vendas SET valor_total = 0 WHERE id_venda = 9")
+   ```
+
+**Regras de segurança:**
+- O controle de importação e o histórico são de **auditoria**: podem ser vistos, nunca alterados.
+- Os valores são validados: uma coluna de números não aceita texto, e `1.234,50 €` é convertido sozinho.
+- O servidor só aceita ligações **deste computador** (127.0.0.1).
+- As alterações exigem um código secreto criado em cada arranque, que fica só dentro da página aberta.
+- O ficheiro HTML enviado ao cliente é sempre só de consulta.
+
 ## Estrutura de pastas
 
 ```
@@ -108,7 +154,7 @@ sistema_processamento/
 │   └── configuracoes.py              ← ★ tudo o que se pode mudar está aqui
 ├── src/
 │   ├── pipeline.py                   ← liga as etapas pela ordem do fluxograma
-│   ├── comum/                        ← partilhado: logger, banco SQL, texto
+│   ├── comum/                        ← partilhado: logger, banco SQL, texto, editor_dados (alterar a base)
 │   ├── etapa_01_entrada/             ← pasta de entrada (listar/mover arquivos)
 │   ├── etapa_02_controle_importacao/ ← tabela controle_importacao
 │   ├── etapa_03_duplicidade/         ← hash SHA-256 do conteúdo
@@ -119,7 +165,7 @@ sistema_processamento/
 │   ├── etapa_08_exportacao/          ← TXT para os analistas
 │   ├── etapa_09_historico/           ← histórico e auditoria
 │   ├── etapa_10_ia/                  ← resumos, consultas em texto natural, classificação
-│   └── etapa_11_dashboard/           ← painel visual (dashboard.py + template.html)
+│   └── etapa_11_dashboard/           ← painel visual (dashboard.py + template.html + servidor.py)
 ├── dados/
 │   ├── entrada/        ← coloque aqui os NOVOS ARQUIVOS
 │   ├── processados/    ← arquivos tratados com sucesso
@@ -149,7 +195,7 @@ sistema_processamento/
 | 8. TXT | Um TXT por categoria (separado por tabulação, abre no Excel) |
 | 9. Histórico | Todos os eventos com data/hora para consulta e auditoria |
 | 10. IA | Resumos automáticos, perguntas em português e reclassificação das linhas em `outros` |
-| 11. Dashboard | Painel HTML com indicadores, gráficos e tabelas |
+| 11. Dashboard | Painel HTML com indicadores, gráficos e tabelas, e a aba "Base de dados" (consulta ou edição) |
 
 ## Como mudar, retirar ou acrescentar
 
@@ -168,6 +214,8 @@ sistema_processamento/
 | Mudar cores do dashboard | `src/etapa_11_dashboard/dashboard.py` → `CORES_FIXAS` |
 | Novo gráfico no dashboard | dados em `coletar_dados()` + desenho em `template.html` |
 | Trocar modelo de IA | `IA["modelo"]` em `configuracoes.py` |
+| Regras de edição da base | `src/comum/editor_dados.py` (tabelas protegidas, conversão de valores) |
+| Porta do painel | `python main.py painel --porta 8080` |
 
 ## Banco de dados
 

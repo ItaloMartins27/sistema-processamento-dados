@@ -11,8 +11,21 @@ PONTO DE ENTRADA DO SISTEMA
   python main.py sql "SELECT ..."     → consulta SQL direta (só leitura)
   python main.py status               → mostra o que está ligado/desligado
   python main.py dashboard [--abrir]  → gera o painel visual (saida/dashboard/index.html)
+
+  PAINEL COM SERVIDOR LOCAL (só no seu computador)
+  python main.py painel               → abre o painel em modo CONSULTA (cliente)
+  python main.py painel --dev         → abre o painel em modo DESENVOLVEDOR (pode editar)
+
+  BASE DE DADOS PELA LINHA DE COMANDO (desenvolvedor)
+  python main.py tabelas                               → lista as tabelas
+  python main.py ver dados_vendas [-n 20]              → mostra registos (com o nº de cada um)
+  python main.py editar dados_vendas 3 cliente="Ana"   → altera o registo nº 3
+  python main.py inserir dados_estoque descricao=Cimento stock_atual=40
+  python main.py apagar dados_outros 2                 → apaga o registo nº 2 (pede confirmação)
+  python main.py executar "UPDATE dados_vendas SET ..."→ executa SQL de alteração (pede confirmação)
 """
 import argparse
+import sqlite3
 import sys
 
 import pandas as pd
@@ -20,6 +33,7 @@ import pandas as pd
 from config import configuracoes as cfg
 from src import pipeline
 from src.comum import logger
+from src.comum import editor_dados
 from src.comum.banco import inicializar_banco
 from src.etapa_01_entrada.entrada import preparar_pastas
 from src.etapa_02_controle_importacao import controle
@@ -42,6 +56,66 @@ def mostrar_status():
     print(f"  Banco: {cfg.BANCO_DADOS}")
 
 
+def _pares(textos: list[str]) -> dict:
+    """['cliente=Ana', 'valor=10'] → {'cliente': 'Ana', 'valor': '10'}"""
+    valores = {}
+    for t in textos:
+        if "=" not in t:
+            raise ValueError(f"Use o formato coluna=valor (recebido: '{t}').")
+        coluna, valor = t.split("=", 1)
+        valores[coluna.strip()] = valor
+    return valores
+
+
+def _confirmar(pergunta: str, sim: bool) -> bool:
+    if sim:
+        return True
+    return input(f"{pergunta} [s/N] ").strip().lower() in ("s", "sim", "y")
+
+
+def _mostrar_linhas(linhas: list[dict]) -> None:
+    if not linhas:
+        print("  (sem registos)")
+        return
+    df = pd.DataFrame(linhas).rename(columns={"_rowid": "nº"})
+    print(df.to_string(index=False))
+
+
+def comandos_base(args) -> None:
+    c = args.comando
+    if c == "tabelas":
+        for t in editor_dados.listar_tabelas():
+            print(f"  {t['nome']:<22} {t['rotulo']:<24} {t['total']:>6} registos  {'(editável)' if t['editavel'] else '(só consulta)'}")
+    elif c == "ver":
+        dados = editor_dados.ler_tabela(args.tabela, limite=args.n)
+        print(f"{dados['rotulo']} — {dados['total']} registos (a mostrar até {args.n})\n")
+        _mostrar_linhas(dados["linhas"])
+    elif c == "editar":
+        linha = editor_dados.atualizar_registo(args.tabela, args.registo, _pares(args.valores), origem="linha de comando")
+        logger.info(f"Registo nº {args.registo} alterado ✔")
+        _mostrar_linhas([linha])
+    elif c == "inserir":
+        linha = editor_dados.inserir_registo(args.tabela, _pares(args.valores), origem="linha de comando")
+        logger.info(f"Registo nº {linha['_rowid']} criado ✔")
+        _mostrar_linhas([linha])
+    elif c == "apagar":
+        if _confirmar(f"Apagar o registo nº {args.registo} de '{args.tabela}'? Não pode ser desfeito.", args.sim):
+            editor_dados.apagar_registo(args.tabela, args.registo, origem="linha de comando")
+            logger.info(f"Registo nº {args.registo} apagado ✔")
+        else:
+            print("Cancelado.")
+    elif c == "executar":
+        if not args.sql.strip().lower().startswith(("select", "with")) and \
+                not _confirmar("Esta instrução vai ALTERAR a base de dados. Continuar?", args.sim):
+            print("Cancelado.")
+            return
+        resultado = editor_dados.executar_sql(args.sql, origem="linha de comando")
+        if resultado["tipo"] == "leitura":
+            _mostrar_linhas(resultado["linhas"])
+        else:
+            logger.info(f"{resultado['linhas_alteradas']} linha(s) alterada(s) ✔")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Sistema de processamento de arquivos")
     sub = parser.add_subparsers(dest="comando")
@@ -55,6 +129,14 @@ def main():
     p = sub.add_parser("perguntar"); p.add_argument("pergunta")
     p = sub.add_parser("sql"); p.add_argument("consulta")
     p = sub.add_parser("dashboard"); p.add_argument("--abrir", action="store_true")
+    p = sub.add_parser("painel"); p.add_argument("--dev", action="store_true"); p.add_argument("--porta", type=int, default=8000)
+    p.add_argument("--nao-abrir", action="store_true")
+    sub.add_parser("tabelas")
+    p = sub.add_parser("ver"); p.add_argument("tabela"); p.add_argument("-n", type=int, default=30)
+    p = sub.add_parser("editar"); p.add_argument("tabela"); p.add_argument("registo", type=int); p.add_argument("valores", nargs="+")
+    p = sub.add_parser("inserir"); p.add_argument("tabela"); p.add_argument("valores", nargs="+")
+    p = sub.add_parser("apagar"); p.add_argument("tabela"); p.add_argument("registo", type=int); p.add_argument("--sim", action="store_true")
+    p = sub.add_parser("executar"); p.add_argument("sql"); p.add_argument("--sim", action="store_true")
     args = parser.parse_args()
 
     preparar_pastas()
@@ -84,6 +166,15 @@ def main():
             print(resultado.to_string(index=False))
     elif comando == "dashboard":
         dashboard.gerar(abrir=args.abrir)
+    elif comando == "painel":
+        from src.etapa_11_dashboard import servidor
+        servidor.iniciar(modo_dev=args.dev, porta=args.porta, abrir=not args.nao_abrir)
+    elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar"):
+        try:
+            comandos_base(args)
+        except (ValueError, sqlite3.Error) as e:
+            logger.erro(str(e))
+            sys.exit(1)
     elif comando == "sql":
         try:
             print(consultas_texto.executar_sql(args.consulta).to_string(index=False))
