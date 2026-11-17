@@ -50,4 +50,6 @@ def auditoria_arquivo(nome_ou_hash: str) -> pd.DataFrame:
 
 
 def resumo_execucao(resultados: list[dict]) -> pd.DataFrame:
-    return pd.DataFrame(resultados)[["arquivo", "status", "linhas_lidas", "linhas_gravadas", "mensagem"]]
+    colunas = ["arquivo", "status", "linhas_lidas", "linhas_gravadas", "linhas_repetidas", "mensagem"]
+    df = pd.DataFrame(resultados)
+    return df[[c for c in colunas if c in df.columns]]

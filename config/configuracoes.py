@@ -57,6 +57,11 @@ MOVER_ARQUIVOS_APOS_PROCESSO = True
 EXTENSOES_ACEITAS = [".csv", ".txt", ".xlsx", ".xls", ".json"]
 ENCODINGS_TENTATIVA = ["utf-8", "utf-8-sig", "latin-1"]
 
+# Excel com várias folhas (ex.: "Janeiro", "Fevereiro"…):
+# True  → lê TODAS as folhas com dados e junta-as (coluna "folha_origem" diz de onde veio cada linha)
+# False → lê só a primeira folha
+EXCEL_LER_TODAS_AS_FOLHAS = True
+
 # ------------------------------------------------------------------
 # ETAPA 5 — TRATAMENTO E LIMPEZA
 # ------------------------------------------------------------------
@@ -102,10 +107,22 @@ CATEGORIAS = {
 }
 CATEGORIA_PADRAO = "outros"      # quando nenhuma palavra-chave é encontrada
 COLUNA_CATEGORIA = "categoria"   # se o arquivo já tiver esta coluna, ela é respeitada
-# True  → se o NOME do arquivo indicar a categoria (ex.: "vendas_novembro.csv"),
-#         todas as linhas desse arquivo vão para essa categoria.
-# False → cada linha é classificada pelo seu conteúdo (ex.: venda de cimento → Construção).
-PRIORIZAR_NOME_DO_ARQUIVO = False
+# Como decidir a área:
+# "ficheiro" → o ficheiro inteiro fica numa só área (recomendado para análise: um ficheiro
+#              de vendas fica todo em Vendas, mesmo que venda cimento). A área vem de:
+#              1) coluna "categoria", se existir; 2) nome do ficheiro (ex.: "vendas_nov.xlsx");
+#              3) o assunto mais frequente nas linhas; 4) "outros".
+# "linha"    → cada linha é classificada pelo seu conteúdo (venda de cimento → Construção).
+CLASSIFICAR_POR = "ficheiro"
+
+# ------------------------------------------------------------------
+# ETAPA 7 — ARMAZENAMENTO EM SQL
+# ------------------------------------------------------------------
+# Linhas iguais que chegam em ficheiros DIFERENTES (ex.: a mesma venda no relatório
+# de outubro e no de novembro). Ficheiros inteiros repetidos já são travados na Etapa 3.
+# "ignorar"  → a linha não é gravada outra vez (e fica contada/avisada no painel)
+# "permitir" → grava sempre
+DUPLICADOS_ENTRE_FICHEIROS = "ignorar"
 
 # ------------------------------------------------------------------
 # ETAPA 8 — EXPORTAÇÃO TXT

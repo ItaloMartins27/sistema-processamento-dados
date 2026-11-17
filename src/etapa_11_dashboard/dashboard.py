@@ -38,7 +38,7 @@ CORES_FIXAS = {
 CORES_EXTRA = [("#eda100", "#c98500"), ("#e87ba4", "#d55181"), ("#008300", "#0ca30c"),
                ("#6250d6", "#9085e9"), ("#e34948", "#e66767")]
 
-COLUNAS_TECNICAS = {"importacao_id", "data_importacao", "outlier_colunas", cfg.COLUNA_CATEGORIA}
+COLUNAS_TECNICAS = {"importacao_id", "data_importacao", "outlier_colunas", cfg.COLUNA_CATEGORIA, "hash_linha"}
 MAX_LINHAS_TABELA = 300
 
 

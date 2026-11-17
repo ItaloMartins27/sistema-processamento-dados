@@ -22,7 +22,7 @@ O [README](README.md) explica *o que* o sistema faz. Este guia explica *onde* es
 |---|---|
 | **Run and Debug** (⌘/Ctrl+Shift+D), depois **F5** | ① Processar ficheiros · ② Criar exemplos · ③ Painel consulta · ④ Painel desenvolvedor · ⑤ Dashboard estático · ⑥ Testes |
 | **Terminal → Run Task…** | Instalar bibliotecas, processar, ver estado, ver tabelas, ver histórico, correr testes |
-| **Testing** (ícone do frasco) | Os 20 testes, cada um com botão ▶ para correr sozinho |
+| **Testing** (ícone do frasco) | Os 28 testes, cada um com botão ▶ para correr sozinho |
 
 > **Ver uma etapa a acontecer:**
 > 1. Abra, por exemplo, [`src/etapa_05_limpeza/limpeza.py`](src/etapa_05_limpeza/limpeza.py).
@@ -143,10 +143,10 @@ Exemplo: `vendas.csv` é colocado em `dados/entrada/` ou arrastado para o painel
 | 1 | `entrada.listar_novos_arquivos()` | Encontra `vendas.csv` (as extensões aceites estão na config) |
 | 2 | `controle.registrar_recebimento()` | Cria a linha nº X em `controle_importacao`, com status "recebido" |
 | 3 | `duplicidade.verificar()` | Calcula o hash. **Se já existir, pára aqui** e vai para `duplicados/` |
-| 4 | `leitor.ler_arquivo()` | Deteta o separador e o encoding → tabela pandas (`ctx.df`) |
+| 4 | `leitor.ler_arquivo()` | Deteta o separador e o encoding (Excel: junta todas as folhas) → tabela pandas (`ctx.df`) |
 | 5 | `limpeza.limpar()` | Corre cada passo de `PASSOS_LIMPEZA`, por ordem |
-| 6 | `classificador.classificar()` | Divide as linhas por área → `ctx.dados_por_categoria` |
-| 7 | `armazenamento.salvar()` | Grava em `dados_vendas`, `dados_estoque`, … |
+| 6 | `classificador.classificar()` | Decide a área do ficheiro (ou de cada linha, conforme `CLASSIFICAR_POR`) → `ctx.dados_por_categoria` |
+| 7 | `armazenamento.salvar()` | Calcula a impressão digital de cada linha (`hash_linha`), salta as que já existem e grava em `dados_vendas`, … |
 | — | `entrada.mover_arquivo()` | Move para `processados/` (ou `erros/` se falhou) |
 | 8 | `exportar_txt.exportar()` | Cria `saida/txt/<data>/vendas.txt` |
 | 9 | `historico.resumo_execucao()` | Mostra a tabela-resumo no ecrã |
@@ -164,6 +164,11 @@ Tudo o que um ficheiro "sabe" enquanto passa pelas etapas está no objeto `Conte
 | Ligar ou desligar uma etapa | `config/configuracoes.py` | `ETAPAS_ATIVAS` → `True` / `False` |
 | Criar uma categoria nova (ex.: "Compras") | `config/configuracoes.py` | Acrescentar um bloco em `CATEGORIAS` com nome e palavras-chave. A cor é escolhida sozinha; o ícone pode ser dado em `ICONE_AREA` no `template.html` |
 | Mudar as palavras que classificam | `config/configuracoes.py` | `CATEGORIAS[...]["palavras_chave"]` |
+| Classificar cada linha em vez do ficheiro inteiro | `config/configuracoes.py` | `CLASSIFICAR_POR = "linha"` |
+| Ler só a primeira folha dos Excel | `config/configuracoes.py` | `EXCEL_LER_TODAS_AS_FOLHAS = False` |
+| Aceitar linhas repetidas entre ficheiros | `config/configuracoes.py` | `DUPLICADOS_ENTRE_FICHEIROS = "permitir"` |
+| Mudar o que conta para "linha igual" | `src/etapa_07_armazenamento/armazenamento.py` | `FORA_DO_HASH` (colunas ignoradas na comparação) |
+| Mudar o formato do "Descarregar para Excel" | `src/comum/editor_dados.py` | `exportar_csv()` |
 | Aceitar um formato novo de ficheiro | `config` → `EXTENSOES_ACEITAS` **e** `src/etapa_04_leitura/leitor.py` | Escrever `ler_xxx()` e juntá-la ao dicionário `LEITORES` |
 | Desligar um passo de limpeza | `config/configuracoes.py` | `LIMPEZA` → `False` |
 | Criar um passo de limpeza novo | `src/etapa_05_limpeza/limpeza.py` | `def meu_passo(df): return df, "mensagem"` e juntar a `PASSOS_LIMPEZA` |

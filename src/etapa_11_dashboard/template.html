@@ -992,7 +992,9 @@ function renderExplorador() {
 function renderTabela() {
   const a = area(estado.area); if (!a) return;
   const linhas = linhasFiltradas(a), cols = colunasVisiveis(a, linhas.length ? linhas : a.linhas);
-  $("#contagem").textContent = `${plural(linhas.length, "registo", "registos")} de ${nf0.format(a.total)}`;
+  const parcial = a.total > a.linhas.length;
+  $("#contagem").textContent = `${plural(linhas.length, "registo", "registos")} de ${nf0.format(a.total)}` +
+    (parcial ? (D.api ? " · o download traz todos" : ` · neste ficheiro só estão os primeiros ${nf0.format(a.linhas.length)}`) : "");
   $("#sem-resultados").hidden = linhas.length > 0;
   $("#tabela-box").hidden = linhas.length === 0;
   const nomeCol = (c) => c === "outlier" ? "Atenção" : rotulo(c);
@@ -1006,8 +1008,22 @@ function renderTabela() {
       }).join("")}</tr>`).join("")}</tbody>`;
 }
 
+/* Com o painel aberto pelo servidor, o download traz a tabela COMPLETA (pedida ao servidor).
+   No ficheiro HTML enviado ao cliente só existem as linhas mostradas. */
+function descarregarDoServidor(tabela, pesquisa, soAtencao) {
+  const q = new URLSearchParams({ tabela, pesquisa: pesquisa || "", so_atencao: soAtencao ? "1" : "0" });
+  const link = document.createElement("a");
+  link.href = `/api/exportar?${q}`;
+  document.body.append(link); link.click(); link.remove();
+  toast("A descarregar a tabela completa…");
+}
+function avisoParcial(mostradas, total) {
+  if (total > mostradas) setTimeout(() => toast(`Descarregadas as ${nf0.format(mostradas)} linhas incluídas neste ficheiro (de ${nf0.format(total)}). Para tudo, abra o painel com “Abrir Painel”.`), 400);
+}
+
 function descarregar() {
   const a = area(estado.area); if (!a) return;
+  if (D.api) return descarregarDoServidor(`dados_${a.chave}`, estado.termo, estado.soAtencao);
   const linhas = linhasFiltradas(a), cols = colunasVisiveis(a, linhas.length ? linhas : a.linhas);
   const cel = (v) => { if (v == null) return ""; const s = typeof v === "number" ? String(v).replace(".", ",") : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const csv = [cols.map(c => cel(c === "outlier" ? "Atenção" : rotulo(c))).join(";"),
@@ -1018,10 +1034,11 @@ function descarregar() {
   link.download = `${a.chave}_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  if (!estado.termo && !estado.soAtencao) avisoParcial(a.linhas.length, a.total);
 }
 
 const EVENTOS = {
-  processado: (h, d) => ({ cls: "ok", ico: "ok", txt: `<b>${esc(h.nome_arquivo)}</b> foi tratado${d.linhas_gravadas != null ? ` — ${plural(d.linhas_gravadas, "registo organizado", "registos organizados")}` : ""}` }),
+  processado: (h, d) => ({ cls: "ok", ico: "ok", txt: `<b>${esc(h.nome_arquivo)}</b> foi tratado${d.linhas_gravadas != null ? ` — ${plural(d.linhas_gravadas, "registo organizado", "registos organizados")}` : ""}${d.linhas_repetidas ? ` · ${plural(d.linhas_repetidas, "linha repetida de outro ficheiro foi ignorada", "linhas repetidas de outros ficheiros foram ignoradas")}` : ""}` }),
   duplicado_nao_processado: (h) => ({ cls: "atencao", ico: "copia", txt: `<b>${esc(h.nome_arquivo)}</b> era repetido e foi ignorado` }),
   erro: (h) => ({ cls: "erro", ico: "erro", txt: h.nome_arquivo ? `<b>${esc(h.nome_arquivo)}</b> não pôde ser lido` : "Ocorreu um problema durante o tratamento" }),
   exportacao_txt: () => ({ cls: "", ico: "descarregar", txt: "Relatórios para a equipa foram gerados" }),
@@ -1115,7 +1132,7 @@ Object.assign(ICONES, {
   subir: '<path d="M12 16V4"/><path d="M7 8.5l5-5 5 5"/><path d="M5 20h14"/>',
 });
 const DEV = D.modo === "dev" && !!D.api && !!D.token;
-const AUTOMATICAS = ["importacao_id", "data_importacao", "arquivo_origem", "outlier", "outlier_colunas", "categoria"];
+const AUTOMATICAS = ["importacao_id", "data_importacao", "arquivo_origem", "outlier", "outlier_colunas", "categoria", "hash_linha"];
 const bd = { tabela: null, pagina: 0, porPagina: 50, termo: "", ordem: null, desc: false };
 const tabelaBD = (nome) => (D.base || []).find(t => t.nome === nome);
 const rotuloTabela = (nome) => (tabelaBD(nome) || {}).rotulo || nome;
@@ -1239,7 +1256,10 @@ function renderBDTabela() {
   const todas = linhasBD(t), paginas = Math.max(1, Math.ceil(todas.length / bd.porPagina));
   bd.pagina = Math.min(bd.pagina, paginas - 1);
   const ini = bd.pagina * bd.porPagina, pagina = todas.slice(ini, ini + bd.porPagina);
-  $("#base-contagem").textContent = bd.termo ? `${plural(todas.length, "resultado", "resultados")}` : "";
+  const parcialBD = t.total > t.linhas.length;
+  $("#base-contagem").textContent = bd.termo
+    ? `${plural(todas.length, "resultado", "resultados")}${parcialBD ? ` nos primeiros ${nf0.format(t.linhas.length)}${D.api ? " · o download procura em todos" : ""}` : ""}`
+    : parcialBD ? `A mostrar os primeiros ${nf0.format(t.linhas.length)} de ${nf0.format(t.total)}${D.api ? " · o download traz todos" : ""}` : "";
   $("#base-vazio").hidden = todas.length > 0;
   $("#base-tabela-box").hidden = todas.length === 0;
 
@@ -1367,7 +1387,7 @@ function renderBDAjuda() {
     $("#base-ajuda").innerHTML = `<div class="formas">
       <div class="forma"><b>${ic("lupa", "sm")} Pesquisar</b><p>Escreva na caixa de pesquisa para encontrar qualquer valor na tabela escolhida.</p></div>
       <div class="forma"><b>${ic("grafico", "sm")} Ordenar</b><p>Clique no nome de uma coluna para ordenar. Clique outra vez para inverter a ordem.</p></div>
-      <div class="forma"><b>${ic("descarregar", "sm")} Descarregar</b><p>O botão “Descarregar para Excel” guarda a tabela (com a pesquisa aplicada).</p></div>
+      <div class="forma"><b>${ic("descarregar", "sm")} Descarregar</b><p>O botão “Descarregar para Excel” guarda a tabela completa (com a pesquisa aplicada).</p></div>
     </div><div class="nota-auditoria">${ic("cadeado", "sm")} Para alterar dados, fale com o responsável técnico.</div>`;
     return;
   }
@@ -1384,6 +1404,7 @@ function renderBDAjuda() {
 
 function descarregarBD() {
   const t = tabelaBD(bd.tabela); if (!t) return;
+  if (D.api) return descarregarDoServidor(t.nome, bd.termo, false);
   const linhas = linhasBD(t), cols = t.colunas.map(c => c.nome);
   const cel = (v) => { if (v == null) return ""; const s = typeof v === "number" ? String(v).replace(".", ",") : String(v); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const csv = [["Nº", ...cols.map(rotulo)].map(cel).join(";"), ...linhas.map(l => [l._rowid, ...cols.map(c => l[c])].map(cel).join(";"))].join("\r\n");
@@ -1392,6 +1413,7 @@ function descarregarBD() {
   link.download = `${t.nome}_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  if (!bd.termo) avisoParcial(t.linhas.length, t.total);
 }
 
 function renderBD() { renderBDTopo(); renderBDLista(); renderBDTabela(); renderBDAjuda(); $("#base-sql").hidden = !DEV; }
@@ -1496,7 +1518,9 @@ function mostrarResultadoImp() {
     res.innerHTML = `<li><span class="ico erro">${ic("erro")}</span><div><b>Não foi possível concluir</b><small>${esc(erro)}</small></div></li>`;
   } else {
     res.innerHTML = (resultado || []).map((r, i) => {
-      const [cls, icone, txt] = r.status === "processado" ? ["ok", "ok", plural(r.linhas_gravadas, "registo organizado", "registos organizados")]
+      const [cls, icone, txt] = r.status === "processado" ? [r.linhas_repetidas ? "atencao" : "ok", "ok",
+          plural(r.linhas_gravadas, "registo organizado", "registos organizados") +
+          (r.linhas_repetidas ? ` · ${plural(r.linhas_repetidas, "linha repetida de outro ficheiro foi ignorada", "linhas repetidas de outros ficheiros foram ignoradas")}` : "")]
         : r.status === "duplicado" ? ["atencao", "copia", "Já tinha sido recebido antes — foi ignorado para não duplicar dados."]
         : ["erro", "erro", "Não foi possível ler este ficheiro. Verifique se está completo e no formato certo."];
       return `<li style="animation-delay:${i * 90}ms"><span class="ico ${cls}">${ic(icone)}</span><div><b>${esc(r.arquivo)}</b><small>${esc(txt)}</small></div></li>`;

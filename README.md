@@ -4,7 +4,7 @@
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
 ![IA](https://img.shields.io/badge/IA-Claude%20(opcional)-D97757)
-![Testes](https://img.shields.io/badge/testes-20%20a%20passar-0ca30c?logo=pytest&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-28%20a%20passar-0ca30c?logo=pytest&logoColor=white)
 
 Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os dados, guarda tudo em SQL, exporta para os analistas e gera resumos com Inteligência Artificial**, com um **dashboard** para acompanhar tudo.
 
@@ -185,6 +185,37 @@ A anulação também fica registada. Uma edição só pode ser desfeita uma vez,
 - Os ficheiros enviados só são aceites nos formatos permitidos, até 50 MB, e ficam sempre dentro de `dados/entrada/`.
 - O ficheiro HTML enviado ao cliente é sempre só de consulta.
 
+## Usar com dados reais (analista de dados)
+
+O sistema automatiza a **preparação dos dados** para análise, a parte repetitiva antes do Excel, Power BI ou Python:
+1. receber os ficheiros;
+2. limpar;
+3. evitar duplicados;
+4. organizar;
+5. guardar numa base SQL.
+
+**Teste de volume** (portátil, numa cópia do projeto):
+
+| Ficheiros | Resultado |
+|---|---|
+| CSV de 200 000 linhas + Excel de 50 000 linhas em 2 folhas, com 10 000 linhas repetidas entre eles | Tratados em **14 segundos**, cerca de 670 MB de memória, e as 10 000 repetidas foram ignoradas |
+| Descarregar a tabela completa (240 000 linhas) pelo painel | **1,5 segundos** |
+
+**Pensado para dados de empresa:**
+- **Excel com várias folhas** ("Janeiro", "Fevereiro"…): lê todas, e a coluna `folha_origem` diz de onde veio cada linha.
+- **Um ficheiro, uma área:** um relatório de vendas fica todo em Vendas, mesmo que venda cimento, por isso não se parte o conjunto de dados.
+- **A mesma linha em dois relatórios** (ex.: outubro e novembro sobrepostos) é gravada só uma vez. O painel avisa quantas foram ignoradas.
+- **Descarregar para Excel traz a tabela completa** (com a pesquisa aplicada) quando o painel é aberto por `Abrir Painel` / `python main.py painel`. O ecrã mostra só as primeiras linhas para ficar rápido. O ficheiro HTML enviado ao cliente contém apenas essas primeiras linhas, e o painel avisa disso.
+- **Ligar ao Power BI ou Excel:** a base `banco/sistema.db` é SQLite e liga-se por ODBC. Os TXT em `saida/txt/` abrem diretamente no Excel.
+
+**Limites a conhecer:**
+- Uma folha de Excel tem no máximo 1 048 576 linhas. Para mais, use CSV ou vários ficheiros.
+- Cada ficheiro é lido de uma vez para a memória: conte com cerca de 3 GB de RAM por cada milhão de linhas.
+- Pelo painel, cada ficheiro pode ter até 50 MB (`DASHBOARD["tamanho_maximo_mb"]`). Pela pasta `dados/entrada/` não há limite.
+- Duas linhas só contam como iguais se tiverem exatamente os mesmos valores nas mesmas colunas.
+- Com a IA ligada, um resumo dos dados e a estrutura das tabelas são enviados ao serviço da Anthropic. Para dados confidenciais, desligue-a com `ETAPAS_ATIVAS["integracao_ia"] = False`.
+- O painel funciona só no computador onde é aberto e não tem utilizadores nem palavras-passe.
+
 ## Estrutura de pastas
 
 ```
@@ -230,7 +261,7 @@ sistema_processamento/
 
 ## Testes automáticos
 
-Há **20 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
+Há **28 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
 
 ```bash
 pip install pytest
@@ -243,6 +274,7 @@ python -m pytest
 | `test_limpeza.py` | Espaços, linhas vazias e duplicadas, `1.234,50` → 1234.5, datas → AAAA-MM-DD, outliers marcados mas nunca apagados |
 | `test_classificacao.py` | Palavras-chave levam à área certa, nenhuma linha se perde e a coluna "categoria" tem prioridade |
 | `test_editor_dados.py` | Validação de números, tabelas de auditoria protegidas, SQL perigoso bloqueado e **desfazer** (alterar, criar, apagar) |
+| `test_dados_reais.py` | Excel com várias folhas lido por inteiro; a mesma linha em dois ficheiros só é gravada uma vez; o download traz a tabela completa (não só o que o painel mostra) |
 | `test_servidor.py` | Pedidos sem código secreto ou de outro site são recusados, o modo consulta não altera nada, e arrastar um ficheiro trata-o e mostra as etapas |
 
 ## O que cada etapa faz
@@ -252,10 +284,10 @@ python -m pytest
 | 1. Entrada | Procura arquivos novos em `dados/entrada/` e ignora extensões não aceites |
 | 2. Controle | Regista cada arquivo no banco com o estado `recebido → processado / duplicado / erro` |
 | 3. Duplicidade | Calcula o hash SHA-256 do **conteúdo**: um arquivo renomeado continua a ser detetado como repetido |
-| 4. Leitura | Deteta sozinho o separador (`;` `,` tab `\|`) e o encoding, e lê Excel e JSON |
+| 4. Leitura | Deteta sozinho o separador (`;` `,` tab `\|`) e o encoding. Lê JSON e Excel, **com todas as folhas** (coluna `folha_origem`) |
 | 5. Limpeza | Padroniza nomes de colunas, tira espaços, remove linhas vazias e duplicadas, converte `1.234,50 €` → `1234.5`, uniformiza datas e marca outliers (IQR) sem os apagar |
-| 6. Classificação | Usa a coluna `categoria` (se existir), depois palavras-chave e depois o nome do arquivo. O que sobra vai para `outros` |
-| 7. SQL | Uma tabela por categoria, com `importacao_id` e `arquivo_origem` para rastrear cada linha. Colunas novas são acrescentadas sozinhas |
+| 6. Classificação | Por defeito, **o ficheiro inteiro fica numa área**: coluna `categoria` (se existir), nome do ficheiro ou assunto mais frequente. Com `CLASSIFICAR_POR = "linha"`, cada linha vai para a sua área |
+| 7. SQL | Uma tabela por categoria, com `importacao_id` e `arquivo_origem` para rastrear cada linha. Colunas novas são acrescentadas sozinhas. **Linhas que já existem** (vindas de outro ficheiro) não são gravadas duas vezes |
 | 8. TXT | Um TXT por categoria (separado por tabulação, abre no Excel) |
 | 9. Histórico | Todos os eventos com data/hora para consulta e auditoria |
 | 10. IA | Resumos automáticos, perguntas em português e reclassificação das linhas em `outros` |
@@ -270,7 +302,9 @@ python -m pytest
 | Acrescentar uma etapa | criar `src/etapa_12_xxx/`, escrever `def etapa_xxx(ctx)` e acrescentá-la à lista em `pipeline.py` |
 | Nova categoria (ex.: Financeiro) | `CATEGORIAS` em `configuracoes.py` (há um exemplo comentado). A tabela, o TXT e a cor no dashboard são criados sozinhos |
 | Mudar palavras-chave | `CATEGORIAS[...]["palavras_chave"]` |
-| Classificar pelo nome do arquivo | `PRIORIZAR_NOME_DO_ARQUIVO = True` |
+| Classificar cada linha em vez do ficheiro inteiro | `CLASSIFICAR_POR = "linha"` |
+| Ler só a 1ª folha dos Excel | `EXCEL_LER_TODAS_AS_FOLHAS = False` |
+| Gravar linhas repetidas entre ficheiros | `DUPLICADOS_ENTRE_FICHEIROS = "permitir"` |
 | Desligar um passo de limpeza | `LIMPEZA` em `configuracoes.py` |
 | Novo passo de limpeza | `src/etapa_05_limpeza/limpeza.py` → nova função + `PASSOS_LIMPEZA` |
 | Novo formato de arquivo | `src/etapa_04_leitura/leitor.py` → `LEITORES` + `EXTENSOES_ACEITAS` |

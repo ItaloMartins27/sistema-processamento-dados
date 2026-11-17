@@ -30,7 +30,17 @@ def ler_csv(caminho: Path) -> pd.DataFrame:
 
 
 def ler_excel(caminho: Path) -> pd.DataFrame:
-    return pd.read_excel(caminho, dtype=str)
+    """Lê o Excel. Com várias folhas, junta todas as que têm dados (config EXCEL_LER_TODAS_AS_FOLHAS)."""
+    if not cfg.EXCEL_LER_TODAS_AS_FOLHAS:
+        return pd.read_excel(caminho, dtype=str)
+    folhas = {nome: df.dropna(how="all") for nome, df in pd.read_excel(caminho, sheet_name=None, dtype=str).items()}
+    folhas = {nome: df for nome, df in folhas.items() if not df.empty}
+    if not folhas:
+        return pd.DataFrame()
+    if len(folhas) == 1:
+        return next(iter(folhas.values()))
+    logger.info(f"Excel com {len(folhas)} folhas com dados: {list(folhas)} → juntas numa só tabela")
+    return pd.concat([df.assign(folha_origem=nome) for nome, df in folhas.items()], ignore_index=True)
 
 
 def ler_json(caminho: Path) -> pd.DataFrame:

@@ -91,6 +91,38 @@ def ler_base(limite: int = LIMITE_PADRAO) -> list[dict]:
     return [ler_tabela(n, limite) for n in nomes]
 
 
+def exportar_csv(nome: str, pesquisa: str = "", so_atencao: bool = False, lote: int = 5000):
+    """Tabela COMPLETA em CSV para o Excel (separador ';', decimais com vírgula), aos bocados,
+    para funcionar mesmo com milhões de linhas. Usado pelo botão "Descarregar para Excel"."""
+    import csv
+    import io
+    with conexao(somente_leitura=True) as con:
+        _validar_tabela(con, nome)
+        colunas = [c["nome"] for c in _colunas(con, nome)]
+        condicoes, params = [], []
+        if so_atencao and "outlier" in colunas:
+            condicoes.append('"outlier" = 1')
+        if pesquisa.strip():
+            condicoes.append("(" + " OR ".join(f'CAST("{c}" AS TEXT) LIKE ?' for c in colunas) + ")")
+            params += [f"%{pesquisa.strip()}%"] * len(colunas)
+        onde = f" WHERE {' AND '.join(condicoes)}" if condicoes else ""
+        cur = con.execute(f'SELECT rowid, * FROM "{nome}"{onde} ORDER BY rowid', params)
+
+        def celula(v):
+            if v is None:
+                return ""
+            return str(v).replace(".", ",") if isinstance(v, float) else v
+
+        buffer = io.StringIO()
+        escritor = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
+        escritor.writerow(["nº", *colunas])
+        yield ("\ufeff" + buffer.getvalue()).encode("utf-8")      # BOM: o Excel reconhece os acentos
+        while linhas := cur.fetchmany(lote):
+            buffer.seek(0); buffer.truncate()
+            escritor.writerows([celula(v) for v in linha] for linha in linhas)
+            yield buffer.getvalue().encode("utf-8")
+
+
 def _ler_linha(con, tabela: str, rowid: int) -> dict | None:
     con.row_factory = sqlite3.Row
     linha = con.execute(f'SELECT rowid AS _rowid, * FROM "{tabela}" WHERE rowid = ?', (rowid,)).fetchone()
@@ -119,7 +151,8 @@ def _converter(valor, tipo: str, coluna: str):
     return texto
 
 
-def _preparar(con, tabela: str, valores: dict) -> dict:
+def _preparar(con, tabela: str, valores: dict, exato: bool = False) -> dict:
+    """Valida as colunas e converte os valores. exato=True repõe os valores tal e qual (desfazer)."""
     tipos = {c["nome"]: c["tipo"] for c in _colunas(con, tabela)}
     preparado = {}
     for coluna, valor in valores.items():
@@ -127,7 +160,7 @@ def _preparar(con, tabela: str, valores: dict) -> dict:
             continue
         if coluna not in tipos:
             raise ValueError(f"A coluna '{coluna}' não existe na tabela '{rotulo_tabela(tabela)}'.")
-        preparado[coluna] = _converter(valor, tipos[coluna], coluna)
+        preparado[coluna] = valor if exato else _converter(valor, tipos[coluna], coluna)
     if not preparado:
         raise ValueError("Nenhuma coluna para alterar.")
     return preparado
@@ -141,13 +174,14 @@ def _registar(detalhe: dict, extra: dict | None) -> int:
     return historico.registrar("edicao_manual", detalhe={**detalhe, **(extra or {})})
 
 
-def _atualizar(tabela: str, rowid: int, alteracoes: dict, origem: str, extra: dict | None = None):
+def _atualizar(tabela: str, rowid: int, alteracoes: dict, origem: str, extra: dict | None = None,
+               exato: bool = False):
     with conexao() as con:
         _validar_tabela(con, tabela, para_editar=True)
         antes = _ler_linha(con, tabela, rowid)
         if not antes:
             raise ValueError(f"O registo nº {rowid} não existe em '{rotulo_tabela(tabela)}'.")
-        valores = _preparar(con, tabela, alteracoes)
+        valores = _preparar(con, tabela, alteracoes, exato=exato)
         sets = ", ".join(f'"{c}" = ?' for c in valores)
         con.execute(f'UPDATE "{tabela}" SET {sets} WHERE rowid = ?', (*valores.values(), rowid))
         depois = _ler_linha(con, tabela, rowid)
@@ -161,15 +195,15 @@ def _inserir(tabela: str, valores: dict, origem: str, extra: dict | None = None,
     with conexao() as con:
         _validar_tabela(con, tabela, para_editar=True)
         colunas = {c["nome"] for c in _colunas(con, tabela)}
-        valores = {k: v for k, v in valores.items() if not (isinstance(v, str) and v.strip() == "")}
-        if automaticos:   # preenchimento automático das colunas de controlo
+        if automaticos:   # inserção nova: ignora campos vazios e preenche as colunas de controlo
+            valores = {k: v for k, v in valores.items() if not (isinstance(v, str) and v.strip() == "")}
             for coluna, valor in {"arquivo_origem": "inserção manual",
                                   "data_importacao": datetime.now().isoformat(timespec="seconds"),
                                   cfg.COLUNA_CATEGORIA: tabela.removeprefix(PREFIXO_TABELA_DADOS),
                                   "outlier": 0}.items():
                 if coluna in colunas and coluna not in valores:
                     valores[coluna] = valor
-        preparado = _preparar(con, tabela, valores)
+        preparado = _preparar(con, tabela, valores, exato=not automaticos)
         if rowid is not None and _ler_linha(con, tabela, rowid):
             rowid = None                     # o número já foi reutilizado → recebe um novo
         nomes = [f'"{c}"' for c in preparado]
@@ -236,7 +270,7 @@ def desfazer(historico_id: int, origem: str = "codigo") -> dict:
     acao, tabela, rowid = d.get("acao"), d.get("tabela"), d.get("registo")
     extra = {"desfaz": historico_id}
     if acao == "alterar":
-        linha, hid = _atualizar(tabela, rowid, d.get("antes") or {}, origem, extra)
+        linha, hid = _atualizar(tabela, rowid, d.get("antes") or {}, origem, extra, exato=True)
     elif acao == "inserir":
         linha, hid = _apagar(tabela, rowid, origem, extra)
     elif acao == "apagar":

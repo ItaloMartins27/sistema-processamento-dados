@@ -54,6 +54,7 @@ class ContextoArquivo:
     dados_por_categoria: dict = field(default_factory=dict)
     linhas_lidas: int = 0
     linhas_gravadas: int = 0
+    linhas_repetidas: int = 0     # linhas que já existiam (vindas de outros ficheiros)
     parar: bool = False           # uma etapa pode mandar parar (ex.: duplicado)
     status: str = "recebido"
     mensagem: str = ""
@@ -130,7 +131,8 @@ def etapa_armazenamento(ctx: ContextoArquivo):
     if not cfg.ETAPAS_ATIVAS["armazenamento_sql"]:
         logger.info("Etapa desligada na configuração")
         return
-    ctx.linhas_gravadas = armazenamento.salvar(ctx.dados_por_categoria, ctx.importacao_id, ctx.arquivo.name)
+    ctx.linhas_gravadas, ctx.linhas_repetidas = armazenamento.salvar(
+        ctx.dados_por_categoria, ctx.importacao_id, ctx.arquivo.name)
 
 
 # Para retirar/acrescentar etapas por arquivo, edite esta lista:
@@ -162,7 +164,7 @@ def etapa_historico(execucao: ContextoExecucao):
         return
     tabela = historico.resumo_execucao([{
         "arquivo": a.arquivo.name, "status": a.status, "linhas_lidas": a.linhas_lidas,
-        "linhas_gravadas": a.linhas_gravadas, "mensagem": a.mensagem,
+        "linhas_gravadas": a.linhas_gravadas, "linhas_repetidas": a.linhas_repetidas, "mensagem": a.mensagem,
     } for a in execucao.arquivos])
     logger.info("Resumo desta execução:\n" + tabela.to_string(index=False))
     logger.info("Consultar mais tarde: python main.py historico | python main.py importacoes")
@@ -210,11 +212,13 @@ def processar_arquivo(arquivo: Path) -> ContextoArquivo:
                 break
         if not ctx.parar:
             ctx.status = "processado"
-            ctx.mensagem = "ok"
-            controle.atualizar(ctx.importacao_id, status="processado", mensagem="ok",
+            ctx.mensagem = (f"ok — {ctx.linhas_repetidas} linha(s) já existiam noutro ficheiro"
+                            if ctx.linhas_repetidas else "ok")
+            controle.atualizar(ctx.importacao_id, status="processado", mensagem=ctx.mensagem,
                                linhas_lidas=ctx.linhas_lidas, linhas_gravadas=ctx.linhas_gravadas)
             historico.registrar("processado", arquivo.name, ctx.importacao_id,
-                                {"linhas_lidas": ctx.linhas_lidas, "linhas_gravadas": ctx.linhas_gravadas})
+                                {"linhas_lidas": ctx.linhas_lidas, "linhas_gravadas": ctx.linhas_gravadas,
+                                 "linhas_repetidas": ctx.linhas_repetidas})
             logger.info(f"✔ '{arquivo.name}' processado com sucesso")
     except Exception as e:
         ctx.status, ctx.mensagem = "erro", f"{type(e).__name__}: {e}"

@@ -21,6 +21,7 @@ import secrets
 import sqlite3
 import threading
 import webbrowser
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -68,7 +69,8 @@ class Processamento:
         try:
             execucao = pipeline.executar()
             resultado = [{"arquivo": a.arquivo.name, "status": a.status, "mensagem": a.mensagem,
-                          "linhas_lidas": a.linhas_lidas, "linhas_gravadas": a.linhas_gravadas}
+                          "linhas_lidas": a.linhas_lidas, "linhas_gravadas": a.linhas_gravadas,
+                          "linhas_repetidas": a.linhas_repetidas}
                          for a in execucao.arquivos]
             with self.trinco:
                 self.resultado = resultado
@@ -121,6 +123,20 @@ def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Proces
                     return self._json(200, {"ok": True, "tabela": editor_dados.ler_tabela(nome)})
                 if url.path == "/api/base":
                     return self._json(200, {"ok": True, "base": editor_dados.ler_base()})
+                if url.path == "/api/exportar":
+                    q = parse_qs(url.query)
+                    nome = q.get("tabela", [""])[0]
+                    partes = editor_dados.exportar_csv(nome, q.get("pesquisa", [""])[0], q.get("so_atencao", ["0"])[0] == "1")
+                    primeiro = next(partes)              # valida a tabela antes de responder 200
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Disposition", f'attachment; filename="{nome}_{datetime.now():%Y-%m-%d}.csv"')
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    self.wfile.write(primeiro)
+                    for bocado in partes:
+                        self.wfile.write(bocado)
+                    return
                 if url.path == "/api/historico":
                     return self._json(200, {"ok": True, "historico": editor_dados.ler_tabela("historico", 60)["linhas"]})
                 if url.path == "/api/progresso":

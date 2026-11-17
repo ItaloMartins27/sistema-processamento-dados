@@ -32,6 +32,13 @@ def test_tabelas_de_auditoria_estao_protegidas(com_exemplos):
         ed.executar_sql("SELECT 1; DROP TABLE dados_vendas")
 
 
+def test_desfazer_repoe_textos_vazios_tal_como_estavam(com_exemplos):
+    linha = _primeiro("dados_estoque")
+    _, hid = ed._atualizar("dados_estoque", linha["_rowid"], {"outlier_colunas": "x"}, "teste")
+    ed.desfazer(hid)
+    assert _primeiro("dados_estoque") == linha
+
+
 def test_desfazer_alteracao(com_exemplos):
     linha = _primeiro("dados_vendas")
     _, hid = ed._atualizar("dados_vendas", linha["_rowid"], {"cliente": "Outro"}, "teste")
@@ -50,11 +57,11 @@ def test_desfazer_apagar_repoe_o_mesmo_registo(com_exemplos):
 
 
 def test_desfazer_inserir_apaga_o_novo_registo(com_exemplos):
-    total = ed.ler_tabela("dados_outros")["total"]
-    novo, hid = ed._inserir("dados_outros", {"descricao": "Teste"}, "teste")
+    total = ed.ler_tabela("dados_estoque")["total"]
+    novo, hid = ed._inserir("dados_estoque", {"descricao": "Teste"}, "teste")
     assert novo["arquivo_origem"] == "inserção manual"          # colunas de controlo automáticas
     ed.desfazer(hid)
-    assert ed.ler_tabela("dados_outros")["total"] == total
+    assert ed.ler_tabela("dados_estoque")["total"] == total
 
 
 def test_sql_nao_pode_ser_desfeito(com_exemplos):

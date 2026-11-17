@@ -92,7 +92,7 @@ def test_arrastar_ficheiro_trata_e_mostra_as_etapas(painel):
         time.sleep(0.1)
 
     assert estado["resultado"] == [{"arquivo": "novo ficheiro.csv", "status": "processado", "mensagem": "ok",
-                                    "linhas_lidas": 2, "linhas_gravadas": 2}]
+                                    "linhas_lidas": 2, "linhas_gravadas": 2, "linhas_repetidas": 0}]
     etapas = [e["etapa"] for e in estado["eventos"] if "etapa" in e]
     assert etapas[:7] == ["1", "2", "3", "4", "5", "6", "7"] and "11" in etapas
 
@@ -104,3 +104,11 @@ def test_formatos_nao_aceites_e_nomes_perigosos_sao_recusados(painel):
     assert estado == 200                                     # guardado só com o nome, dentro da entrada
     from config import configuracoes as cfg
     assert (cfg.PASTAS["entrada"] / "escapar.csv").exists()
+
+
+def test_descarregar_pelo_painel_traz_tudo(painel):
+    pedido = painel(False)
+    estado, corpo = pedido("/api/exportar?tabela=dados_vendas")
+    total = ed.ler_tabela("dados_vendas")["total"]
+    assert estado == 200 and len(corpo.decode("utf-8").strip().split("\r\n")) == total + 1
+    assert pedido("/api/exportar?tabela=nao_existe")[0] == 400
