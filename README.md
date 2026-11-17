@@ -4,7 +4,7 @@
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
 ![IA](https://img.shields.io/badge/IA-Claude%20(opcional)-D97757)
-![Testes](https://img.shields.io/badge/testes-34%20a%20passar-0ca30c?logo=pytest&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-38%20a%20passar-0ca30c?logo=pytest&logoColor=white)
 
 Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os dados, guarda tudo em SQL, exporta para os analistas e gera resumos com Inteligência Artificial**, com um **dashboard** para acompanhar tudo.
 
@@ -105,6 +105,9 @@ Para usar os seus dados, coloque os arquivos (`.csv`, `.txt`, `.xlsx`, `.json`) 
 | `python main.py desfazer 57` | Anula a edição nº 57 do histórico |
 | `python main.py renomear-area teclados "Periféricos"` | Muda o nome de uma área no painel |
 | `python main.py recomecar` | Base vazia, por exemplo para tirar os dados de exemplo (guarda uma cópia em `banco/copias/`) |
+| `python main.py nuvem` | Mostra se a base está na nuvem e quando foi o último envio |
+| `python main.py nuvem --guardar` | Envia já as alterações para a nuvem |
+| `python main.py nuvem --enviar-local` | Passa a base deste computador para a nuvem (uma vez) |
 | `python main.py recomecar --reimportar` | Base vazia e volta a tratar os ficheiros já processados com as regras atuais |
 | `python -m pytest` | Corre os testes automáticos |
 
@@ -206,6 +209,41 @@ A anulação também fica registada. Uma edição só pode ser desfeita uma vez,
 - Os ficheiros enviados só são aceites nos formatos permitidos, até 50 MB, e ficam sempre dentro de `dados/entrada/`.
 - O ficheiro HTML enviado ao cliente é sempre só de consulta.
 
+## Base de dados na nuvem (Turso)
+
+Com a nuvem ligada, **a base de dados vive na internet**. Se o computador se desligar, avariar ou for trocado, nada se perde: noutro computador, os dados estão lá.
+
+**Como funciona:**
+- O sistema trabalha numa cópia local (`banco/nuvem.db`), por isso é rápido e continua a funcionar sem internet.
+- Sincroniza sozinho com a nuvem:
+  - **ao abrir**, recebe o que mudou noutros computadores;
+  - **depois de cada alteração**, envia: no fim de cada processamento, depois de cada edição no painel, de 30 em 30 segundos com o painel aberto e ao fechar.
+- No topo do painel aparece o estado ("Guardado na nuvem · 20:10", "A guardar…" ou "Sem ligação…") e um botão **Guardar agora**.
+
+### Ligar (uma vez, cerca de 5 minutos)
+
+1. Crie uma conta gratuita em [turso.tech](https://turso.tech). Pode entrar com a conta do GitHub.
+2. Crie uma base de dados (ex.: `sistema-processamento`) numa região perto de si (ex.: Europa).
+3. Copie o **URL** da base (começa por `libsql://…turso.io`) e crie uma **chave de acesso (token)**.
+   Pela linha de comando do Turso, o mesmo faz-se assim:
+   ```bash
+   turso db create sistema-processamento
+   ```
+   ```bash
+   turso db show sistema-processamento --url
+   ```
+   ```bash
+   turso db tokens create sistema-processamento
+   ```
+4. Na pasta do projeto, copie `.env.example` para **`.env`** e cole o URL e a chave.
+   O `.env` **nunca vai para o GitHub**: a chave fica só consigo.
+5. Confirme com `python main.py nuvem`. Deve dizer *"BASE DE DADOS: NA NUVEM"*.
+6. Se já tinha dados neste computador, envie-os uma vez com `python main.py nuvem --enviar-local`. As tabelas que já têm dados na nuvem não são tocadas, para nunca duplicar.
+
+Para voltar a guardar só neste computador, apague ou renomeie o `.env`, ou ponha `NUVEM["ativa"] = False` em `config/configuracoes.py`.
+
+> **Atenção:** os dados ficam nos servidores do Turso. Confirme que isso é permitido para os dados da sua empresa. O plano gratuito tem limites (consulte o site).
+
 ## Usar com dados reais (analista de dados)
 
 O sistema automatiza a **preparação dos dados** para análise, a parte repetitiva antes do Excel, Power BI ou Python:
@@ -235,7 +273,7 @@ O sistema automatiza a **preparação dos dados** para análise, a parte repetit
 - Pelo painel, cada ficheiro pode ter até 50 MB (`DASHBOARD["tamanho_maximo_mb"]`). Pela pasta `dados/entrada/` não há limite.
 - Duas linhas só contam como iguais se tiverem exatamente os mesmos valores nas mesmas colunas.
 - Com a IA ligada, um resumo dos dados e a estrutura das tabelas são enviados ao serviço da Anthropic. Para dados confidenciais, desligue-a com `ETAPAS_ATIVAS["integracao_ia"] = False`.
-- O painel funciona só no computador onde é aberto e não tem utilizadores nem palavras-passe.
+- O painel abre-se só no computador onde é lançado e não tem utilizadores nem palavras-passe. Com a nuvem ligada, os **dados** ficam acessíveis em qualquer computador que tenha o mesmo `.env`.
 
 ## Estrutura de pastas
 
@@ -282,7 +320,7 @@ sistema_processamento/
 
 ## Testes automáticos
 
-Há **34 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
+Há **38 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
 
 ```bash
 pip install pytest
@@ -296,6 +334,7 @@ python -m pytest
 | `test_classificacao.py` | Palavras-chave levam à área certa, nenhuma linha se perde e a coluna "categoria" tem prioridade |
 | `test_editor_dados.py` | Validação de números, tabelas de auditoria protegidas, SQL perigoso bloqueado e **desfazer** (alterar, criar, apagar) |
 | `test_areas.py` | Nomes de áreas tirados dos ficheiros (com acentos, sem meses/anos), meses diferentes na mesma área, funciona sem áreas configuradas, a coluna categoria cria áreas, e renomear |
+| `test_nuvem.py` | Sem `.env` fica local; com a nuvem recebe ao abrir e envia no fim; leituras não alteram nada; passar a base local para a nuvem sem duplicar (com uma imitação do Turso, sem internet) |
 | `test_dados_reais.py` | Excel com várias folhas lido por inteiro; a mesma linha em dois ficheiros só é gravada uma vez; o download traz a tabela completa (não só o que o painel mostra) |
 | `test_servidor.py` | Pedidos sem código secreto ou de outro site são recusados, o modo consulta não altera nada, e arrastar um ficheiro trata-o e mostra as etapas |
 

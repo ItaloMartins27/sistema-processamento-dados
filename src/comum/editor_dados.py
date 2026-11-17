@@ -22,12 +22,11 @@ Regras:
     valor antes e depois e de onde veio (dashboard, linha de comando ou código).
 """
 import re
-import sqlite3
 from datetime import datetime
 
 from config import configuracoes as cfg
 from src.comum import areas
-from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
+from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, linha_para_dict, tabelas_de_dados
 from src.etapa_09_historico import historico
 
 TABELAS_AUDITORIA = ["areas", "controle_importacao", "historico"]
@@ -78,10 +77,11 @@ def ler_tabela(nome: str, limite: int = LIMITE_PADRAO) -> dict:
     """Colunas, tipos e linhas (cada linha traz o seu número interno '_rowid')."""
     with conexao(somente_leitura=True) as con:
         _validar_tabela(con, nome)
-        con.row_factory = sqlite3.Row
+        con.row_factory = linha_para_dict
         ordem = "DESC" if nome == "historico" else "ASC"
         linhas = [dict(r) for r in con.execute(
             f'SELECT rowid AS _rowid, * FROM "{nome}" ORDER BY rowid {ordem} LIMIT ?', (limite,))]
+        con.row_factory = None
         total = con.execute(f'SELECT COUNT(*) FROM "{nome}"').fetchone()[0]
         return {"nome": nome, "rotulo": rotulo_tabela(nome), "editavel": editavel(nome),
                 "colunas": _colunas(con, nome), "total": total, "linhas": linhas}
@@ -126,7 +126,7 @@ def exportar_csv(nome: str, pesquisa: str = "", so_atencao: bool = False, lote: 
 
 
 def _ler_linha(con, tabela: str, rowid: int) -> dict | None:
-    con.row_factory = sqlite3.Row
+    con.row_factory = linha_para_dict
     linha = con.execute(f'SELECT rowid AS _rowid, * FROM "{tabela}" WHERE rowid = ?', (rowid,)).fetchone()
     con.row_factory = None
     return dict(linha) if linha else None

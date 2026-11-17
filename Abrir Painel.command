@@ -20,7 +20,7 @@ if [ ! -x .venv/bin/python ]; then
   echo "  Primeira utilização: a preparar o ambiente…"
   python3 -m venv .venv || { read -r -p "  Não foi possível preparar. Enter para fechar…"; exit 1; }
 fi
-if ! .venv/bin/python -c "import pandas, openpyxl" >/dev/null 2>&1; then
+if ! .venv/bin/python -c "import pandas, openpyxl, turso" >/dev/null 2>&1; then
   echo "  A instalar as bibliotecas necessárias…"
   .venv/bin/python -m pip install -q --upgrade pip >/dev/null 2>&1
   .venv/bin/python -m pip install -q -r requirements.txt || { read -r -p "  Falhou a instalação (sem internet?). Enter para fechar…"; exit 1; }

@@ -29,10 +29,14 @@ PONTO DE ENTRADA DO SISTEMA
   RECOMEÇAR (guarda sempre uma cópia da base antiga em banco/copias/)
   python main.py recomecar                             → base vazia (ex.: tirar os dados de exemplo)
   python main.py recomecar --reimportar                → base vazia + volta a tratar os ficheiros já processados
+
+  BASE DE DADOS NA NUVEM (Turso — configure o ficheiro .env, ver README)
+  python main.py nuvem                                 → mostra se está na nuvem e o último envio
+  python main.py nuvem --guardar                       → envia já as alterações
+  python main.py nuvem --enviar-local                  → passa a base deste computador para a nuvem
   python main.py historico --tipo edicao_manual        → lista as edições (e o nº de cada uma)
 """
 import argparse
-import sqlite3
 import sys
 
 import pandas as pd
@@ -41,6 +45,7 @@ from config import configuracoes as cfg
 from src import pipeline
 from src.comum import areas, logger
 from src.comum import editor_dados
+from src.comum import banco
 from src.comum.banco import inicializar_banco
 from src.etapa_01_entrada.entrada import preparar_pastas
 from src.etapa_02_controle_importacao import controle
@@ -89,23 +94,54 @@ def _mostrar_linhas(linhas: list[dict]) -> None:
     print(df.to_string(index=False))
 
 
+def comando_nuvem(args) -> None:
+    """python main.py nuvem [--guardar | --enviar-local]"""
+    if not banco.nuvem_configurada():
+        logger.banner("BASE DE DADOS: LOCAL (só neste computador)")
+        print("  Para guardar na nuvem (Turso), crie o ficheiro .env com:\n"
+              "    TURSO_DATABASE_URL=libsql://<a-sua-base>.turso.io\n"
+              "    TURSO_AUTH_TOKEN=<a-sua-chave>\n"
+              "  e instale a biblioteca:  pip install pyturso      (passo a passo no README)")
+        return
+    if args.enviar_local:
+        logger.banner("A ENVIAR A BASE LOCAL PARA A NUVEM")
+        for tabela, n in banco.migrar_local_para_nuvem().items():
+            print(f"  {tabela:<34} {n}")
+    else:
+        with banco.conexao(somente_leitura=True):
+            pass                                     # liga e recebe as novidades
+        if args.guardar:
+            banco.enviar_para_nuvem(forcar=True)
+    e = banco.estado_nuvem()
+    logger.banner(f"BASE DE DADOS: NA NUVEM (Turso · {e['base']})")
+    print(f"  Último envio:   {e['ultimo_envio'] or '—'}")
+    print(f"  Última receção: {e['ultima_rececao'] or '—'}")
+    if e["erro"]:
+        print(f"  ⚠ {e['erro']}")
+
+
 def recomecar(reimportar: bool, sim: bool) -> None:
     """Começa com uma base vazia. A base antiga NÃO é apagada: vai para banco/copias/."""
     import shutil
     from datetime import datetime
     processados = sorted(p for p in cfg.PASTAS["processados"].glob("*") if p.is_file() and not p.name.startswith("."))
-    aviso = "A base de dados atual vai ser guardada em banco/copias/ e o sistema fica vazio."
+    onde = "na NUVEM (Turso) e neste computador" if banco.nuvem_configurada() else "neste computador"
+    aviso = f"A base de dados atual vai ser guardada em banco/copias/ e o sistema fica vazio ({onde})."
     if reimportar:
         aviso += f" Os {len(processados)} ficheiro(s) já processados voltam a ser tratados."
     if not _confirmar(aviso + " Continuar?", sim):
         print("Cancelado.")
         return
-    if cfg.BANCO_DADOS.exists():
-        copias = cfg.PASTAS["banco"] / "copias"
-        copias.mkdir(parents=True, exist_ok=True)
-        destino = copias / f"sistema_{datetime.now():%Y-%m-%d_%H%M%S}.db"
-        shutil.move(str(cfg.BANCO_DADOS), destino)
+    copias = cfg.PASTAS["banco"] / "copias"
+    copias.mkdir(parents=True, exist_ok=True)
+    destino = copias / f"sistema_{datetime.now():%Y-%m-%d_%H%M%S}.db"
+    banco.copia_de_seguranca(destino)
+    if destino.exists():
         logger.info(f"Cópia da base antiga: {destino.relative_to(cfg.RAIZ)}")
+    if banco.nuvem_configurada():
+        banco.apagar_tudo()                      # esvazia a base na nuvem (a cópia ficou guardada)
+    elif cfg.BANCO_DADOS.exists():
+        cfg.BANCO_DADOS.unlink()
     inicializar_banco()
     if reimportar:
         for ficheiro in processados:
@@ -180,6 +216,7 @@ def main():
     p = sub.add_parser("executar"); p.add_argument("sql"); p.add_argument("--sim", action="store_true")
     p = sub.add_parser("desfazer"); p.add_argument("historico_id", type=int)
     p = sub.add_parser("renomear-area"); p.add_argument("chave"); p.add_argument("nome")
+    p = sub.add_parser("nuvem"); p.add_argument("--enviar-local", action="store_true"); p.add_argument("--guardar", action="store_true")
     p = sub.add_parser("recomecar"); p.add_argument("--reimportar", action="store_true"); p.add_argument("--sim", action="store_true")
     args = parser.parse_args()
 
@@ -213,12 +250,14 @@ def main():
     elif comando == "painel":
         from src.etapa_11_dashboard import servidor
         servidor.iniciar(modo_dev=args.dev, porta=args.porta, abrir=not args.nao_abrir)
+    elif comando == "nuvem":
+        comando_nuvem(args)
     elif comando == "recomecar":
         recomecar(args.reimportar, args.sim)
     elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar", "desfazer", "renomear-area"):
         try:
             comandos_base(args)
-        except (ValueError, sqlite3.Error) as e:
+        except (ValueError, *banco.ERROS_BANCO) as e:
             logger.erro(str(e))
             sys.exit(1)
     elif comando == "sql":

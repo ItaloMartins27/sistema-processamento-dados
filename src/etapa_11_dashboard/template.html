@@ -435,6 +435,19 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
   .kpi.largo { grid-column: 1 / -1; order: -1; }
 }
 
+/* ===== Estado da nuvem (no cabeçalho) ===== */
+.nuvem-estado { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 13px; color: #dcdad3; }
+.nuvem-estado .selo { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
+.nuvem-estado .selo.ok { color: #b9f0c9; border-color: rgba(12,163,12,.55); }
+.nuvem-estado .selo.aviso { color: #ffe2a3; border-color: rgba(250,178,25,.6); }
+.nuvem-estado .selo.local { color: #dcdad3; }
+.nuvem-estado .selo .ic { width: 15px; height: 15px; }
+.nuvem-estado .selo.a-enviar .ic { animation: flutuar 1.2s ease-in-out infinite; }
+@keyframes flutuar { 50% { transform: translateY(-2px); } }
+.nuvem-estado button { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: transparent; color: #f0efec; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background-color .2s, transform .2s var(--ease); }
+.nuvem-estado button:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+.nuvem-estado button:disabled { opacity: .6; cursor: default; transform: none; }
+
 /* ===== Importar ficheiros (arrastar e largar) ===== */
 .btn.accent { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 .btn.accent:hover { filter: brightness(1.08); box-shadow: 0 12px 26px -8px rgba(235,104,52,.65); }
@@ -496,6 +509,7 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
   .hero { background: none; color: #000; padding: 0 0 12px; }
   .hero::before, .hero::after, .acoes, .abas, .banner, .soltar, .atividade .desfazer, #tip, #toast, .btn, .switch, .chips, .icone-btn, #base-sql { display: none !important; }
   .saudacao span, .empresa, .atualizado { color: #333; }
+  .nuvem-estado button { display: none; }
   .lift { margin-top: 12px; }
   .card { box-shadow: none; break-inside: avoid; }
   .table-wrap { max-height: none; overflow: visible; }
@@ -512,6 +526,7 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
         <div class="empresa" id="empresa"></div>
         <h1 id="titulo">Painel de Gestão</h1>
         <div class="atualizado" id="atualizado"></div>
+        <div class="nuvem-estado" id="nuvem-estado" role="status" aria-live="polite"></div>
       </div>
     </div>
     <div class="acoes">
@@ -1160,6 +1175,9 @@ Object.assign(ICONES, {
   executar: '<path d="M7 4.5v15l12-7.5z"/>',
   desfazer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   visto: '<path d="M6 12.5l4 4L18 8"/>',
+  nuvem: '<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.2 4.5 4.5 0 0 0 7 18z"/>',
+  nuvemok: '<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.2 4.5 4.5 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-3.5"/>',
+  computador: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   subir: '<path d="M12 16V4"/><path d="M7 8.5l5-5 5 5"/><path d="M5 20h14"/>',
 });
 const DEV = D.modo === "dev" && !!D.api && !!D.token;
@@ -1505,6 +1523,33 @@ function iniciarAbas() {
   });
 }
 
+/* ================= Estado da nuvem ================= */
+const hora = (iso) => iso ? new Date(iso).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "";
+function renderNuvem() {
+  const n = D.nuvem || { modo: "local" }, box = $("#nuvem-estado");
+  if (n.modo !== "nuvem") {
+    box.innerHTML = `<span class="selo local" title="Os dados estão só neste computador. Para os guardar online (Turso), veja o README.">${ic("computador", "sm")}Guardado só neste computador</span>`;
+    return;
+  }
+  let cls = "ok", txt = `Guardado na nuvem${n.ultimo_envio ? ` · ${hora(n.ultimo_envio)}` : ""}`, ico = "nuvemok";
+  if (n.erro) { cls = "aviso"; ico = "nuvem"; txt = "Sem ligação à nuvem — guardado neste computador e enviado assim que voltar a internet"; }
+  else if (n.por_enviar) { cls = "ok a-enviar"; ico = "nuvem"; txt = "A guardar na nuvem…"; }
+  box.innerHTML = `<span class="selo ${cls}" title="Base de dados na nuvem (Turso: ${esc(n.base || "")})">${ic(ico, "sm")}${esc(txt)}</span>` +
+    (D.api ? `<button type="button" id="nuvem-agora">Guardar agora</button>` : "");
+  const b = $("#nuvem-agora");
+  if (b) b.addEventListener("click", async () => {
+    b.disabled = true; b.textContent = "A guardar…";
+    try { const r = await api("nuvem", {}); D.nuvem = r.nuvem; renderNuvem(); toast(D.nuvem.erro ? "Sem internet — será enviado depois" : "Tudo guardado na nuvem"); }
+    catch (e) { toast(e.message, true); b.disabled = false; b.textContent = "Guardar agora"; }
+  });
+}
+function acompanharNuvem() {
+  if (!D.api || !D.nuvem || D.nuvem.modo !== "nuvem") return;
+  setInterval(async () => {
+    try { const j = await (await fetch("/api/nuvem")).json(); if (j.ok) { D.nuvem = j.nuvem; renderNuvem(); } } catch (e) {}
+  }, 10000);
+}
+
 /* ================= Importar ficheiros (arrastar e largar) ================= */
 const PASSOS_IMP = [
   ["1", "Receber os ficheiros"], ["2", "Registar a chegada"], ["3", "Verificar se é repetido"],
@@ -1653,7 +1698,7 @@ aplicarCores();
 estado.area = (D.categorias[0] || {}).chave;
 renderCabecalho(); renderKPIs(); renderAreas(); renderAvisos(); renderSituacao();
 renderChips(); renderExplorador(); renderAtividade(); renderResumo(); montarGuia();
-iniciarAbas(); iniciarBD(); iniciarImportar();
+iniciarAbas(); iniciarBD(); iniciarImportar(); renderNuvem(); acompanharNuvem();
 document.addEventListener("click", e => { const b = e.target.closest("[data-desfazer]"); if (b) { b.disabled = true; desfazerEdicao(Number(b.dataset.desfazer)); } });
 mostrarVista(location.hash === "#base" ? "base" : "painel");
 

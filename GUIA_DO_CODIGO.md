@@ -22,7 +22,7 @@ O [README](README.md) explica *o que* o sistema faz. Este guia explica *onde* es
 |---|---|
 | **Run and Debug** (⌘/Ctrl+Shift+D), depois **F5** | ① Processar ficheiros · ② Criar exemplos · ③ Painel consulta · ④ Painel desenvolvedor · ⑤ Dashboard estático · ⑥ Testes |
 | **Terminal → Run Task…** | Instalar bibliotecas, processar, ver estado, ver tabelas, ver histórico, correr testes |
-| **Testing** (ícone do frasco) | Os 34 testes, cada um com botão ▶ para correr sozinho |
+| **Testing** (ícone do frasco) | Os 38 testes, cada um com botão ▶ para correr sozinho |
 
 > **Ver uma etapa a acontecer:**
 > 1. Abra, por exemplo, [`src/etapa_05_limpeza/limpeza.py`](src/etapa_05_limpeza/limpeza.py).
@@ -87,7 +87,7 @@ sistema_processamento/
 │   │                            template.html .......... aspeto do painel (estilo + estrutura + JavaScript)
 │   │                            servidor.py ............ servidor local: importar, editar, desfazer
 │   │
-│   └── comum/                   banco.py ............... ligação ao SQLite e criação das tabelas
+│   └── comum/                   banco.py ............... ligação à base (local ou nuvem Turso) e criação das tabelas
 │                                areas.py ............... áreas criadas a partir dos ficheiros (nomes, acentos)
 │                                editor_dados.py ........ ler / alterar / desfazer registos (com regras)
 │                                logger.py .............. mostra no ecrã e guarda em logs/
@@ -128,7 +128,7 @@ As pastas `dados/`, `banco/`, `saida/` e `logs/` têm os **seus** dados e não v
 ```
 
 **Ideias principais:**
-- **Uma porta para o banco.** Todo o acesso ao SQL passa por [`comum/banco.py`](src/comum/banco.py). Para trocar o SQLite por PostgreSQL, só se altera esse ficheiro.
+- **Uma porta para o banco.** Todo o acesso ao SQL passa por `conexao()` em [`comum/banco.py`](src/comum/banco.py). É lá que se decide se a base está neste computador (SQLite) ou na nuvem (Turso, quando existe o `.env`), e nada mais no sistema precisa de saber.
 - **Uma porta para editar.** O painel, a linha de comando e o seu código usam todos [`comum/editor_dados.py`](src/comum/editor_dados.py), por isso as regras são sempre as mesmas: auditoria protegida, validação de números, registo no histórico e desfazer.
 - **O painel é um só ficheiro HTML.** O [`dashboard.py`](src/etapa_11_dashboard/dashboard.py) recolhe os números em Python e coloca-os dentro do [`template.html`](src/etapa_11_dashboard/template.html), no lugar de `/*__DADOS__*/null`. O JavaScript lê-os da variável `D`.
 
@@ -188,7 +188,9 @@ Tudo o que um ficheiro "sabe" enquanto passa pelas etapas está no objeto `Conte
 | Um número novo no painel | `dashboard.py` → `coletar_dados()` **e** `template.html` → `renderKPIs()` | Calcular em Python, mostrar em JavaScript |
 | Um comando novo (`python main.py xyz`) | `main.py` | `sub.add_parser("xyz")` e um `elif comando == "xyz"` |
 | Modelo ou esforço da IA | `config/configuracoes.py` | `IA` |
-| Trocar SQLite por outro banco | `src/comum/banco.py` | Função `conectar()` |
+| Guardar a base na nuvem (Turso) | ficheiro `.env` | `TURSO_DATABASE_URL` e `TURSO_AUTH_TOKEN` (ver README → "Base de dados na nuvem") |
+| De quanto em quanto tempo envia para a nuvem | `config/configuracoes.py` | `NUVEM["enviar_a_cada_segundos"]` |
+| Trocar SQLite/Turso por outro banco | `src/comum/banco.py` | `conexao()` (o resto do sistema só usa esta função) |
 
 **Depois de mudar algo:** corra **⑥ Testes** e confirme que fica tudo verde ✔.
 

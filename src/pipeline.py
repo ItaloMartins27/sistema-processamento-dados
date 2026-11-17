@@ -30,6 +30,7 @@ import pandas as pd
 
 from config import configuracoes as cfg
 from src.comum import logger
+from src.comum import banco
 from src.comum.banco import inicializar_banco
 from src.etapa_01_entrada import entrada
 from src.etapa_02_controle_importacao import controle
@@ -261,5 +262,9 @@ def executar() -> ContextoExecucao:
         logger.info("Nenhum arquivo novo processado — exportação e IA não executadas.")
         etapa_dashboard(execucao)   # atualiza o painel (ex.: novos duplicados)
 
+    if banco.nuvem_configurada():
+        logger.info("☁ A guardar na nuvem…")
+        logger.info("☁ Guardado na nuvem (Turso)" if banco.enviar_para_nuvem()
+                    else f"☁ {banco.estado_nuvem().get('erro') or 'Nada novo para enviar'}")
     logger.banner("FIM DO PROCESSAMENTO")
     return execucao

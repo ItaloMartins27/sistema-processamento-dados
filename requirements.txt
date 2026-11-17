@@ -2,6 +2,9 @@
 pandas>=2.0
 openpyxl>=3.1        # leitura/escrita de Excel (.xlsx)
 
+# Base de dados na nuvem (Turso) — só é usada se existir o ficheiro .env
+pyturso>=0.8
+
 # Opcional — Integração com Inteligência Artificial (Etapa 10)
 # Sem ela o sistema funciona em MODO LOCAL.
 anthropic

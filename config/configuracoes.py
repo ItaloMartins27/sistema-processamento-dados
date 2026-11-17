@@ -129,6 +129,18 @@ CLASSIFICAR_POR = "ficheiro"
 DUPLICADOS_ENTRE_FICHEIROS = "ignorar"
 
 # ------------------------------------------------------------------
+# BASE DE DADOS NA NUVEM (Turso) — para não perder nada se o computador desligar
+# ------------------------------------------------------------------
+# Liga-se escrevendo no ficheiro .env (na pasta do projeto, NUNCA vai para o GitHub):
+#     TURSO_DATABASE_URL=libsql://<a-sua-base>.turso.io
+#     TURSO_AUTH_TOKEN=<a-sua-chave>
+# Sem o .env, a base fica só neste computador (banco/sistema.db).
+NUVEM = {
+    "ativa": True,                 # False = ignora o .env e usa só a base local
+    "enviar_a_cada_segundos": 30,  # com o painel aberto, envia as alterações de X em X segundos
+}
+
+# ------------------------------------------------------------------
 # ETAPA 8 — EXPORTAÇÃO TXT
 # ------------------------------------------------------------------
 TXT_SEPARADOR = "\t"             # tabulação (abre bem no Excel)

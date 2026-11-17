@@ -18,7 +18,6 @@ Segurança:
 """
 import json
 import secrets
-import sqlite3
 import threading
 import webbrowser
 from datetime import datetime
@@ -26,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 from config import configuracoes as cfg
-from src.comum import editor_dados, logger
+from src.comum import banco, editor_dados, logger
 from src.etapa_01_entrada import entrada
 from src.etapa_11_dashboard import dashboard
 
@@ -115,6 +114,7 @@ def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Proces
             url = urlparse(self.path)
             try:
                 if url.path in ("/", "/index.html"):
+                    banco.receber_da_nuvem()              # traz o que mudou noutros computadores
                     html = dashboard.gerar_html(modo="dev" if modo_dev else "leitura",
                                                 token=token, api=True)
                     return self._enviar(200, html.encode("utf-8"), "text/html; charset=utf-8")
@@ -137,12 +137,14 @@ def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Proces
                     for bocado in partes:
                         self.wfile.write(bocado)
                     return
+                if url.path == "/api/nuvem":
+                    return self._json(200, {"ok": True, "nuvem": banco.estado_nuvem()})
                 if url.path == "/api/historico":
                     return self._json(200, {"ok": True, "historico": editor_dados.ler_tabela("historico", 60)["linhas"]})
                 if url.path == "/api/progresso":
                     return self._json(200, {"ok": True, **processamento.estado()})
                 return self._json(404, {"ok": False, "erro": "Página não encontrada."})
-            except (ValueError, sqlite3.Error) as e:
+            except (ValueError, *banco.ERROS_BANCO) as e:
                 return self._json(400, {"ok": False, "erro": str(e)})
 
         def do_POST(self):
@@ -165,6 +167,10 @@ def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Proces
                         return self._json(409, {"ok": False, "erro": "Aguarde: ainda há ficheiros a ser tratados."})
                     alvo = entrada.receber_ficheiro(unquote(self.headers.get("X-Nome-Ficheiro", "")), bruto)
                     return self._json(200, {"ok": True, "nome": alvo.name})
+                if acao == "nuvem":                   # botão "Guardar agora"
+                    banco.enviar_para_nuvem(forcar=True)
+                    banco.receber_da_nuvem()
+                    return self._json(200, {"ok": True, "nuvem": banco.estado_nuvem()})
                 if acao == "processar":
                     if not processamento.iniciar():
                         return self._json(409, {"ok": False, "erro": "Já está a decorrer um tratamento."})
@@ -187,8 +193,9 @@ def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Proces
                 else:
                     return self._json(404, {"ok": False, "erro": "Ação desconhecida."})
                 logger.info(f"[painel] {acao} ✔ {corpo.get('tabela', '')} {corpo.get('registo', '')}".rstrip())
+                threading.Thread(target=banco.enviar_para_nuvem, daemon=True).start()   # guarda na nuvem
                 return self._json(200, resposta)
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError, sqlite3.Error) as e:
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError, *banco.ERROS_BANCO) as e:
                 return self._json(400, {"ok": False, "erro": str(e)})
 
     return Handler
@@ -211,6 +218,14 @@ def iniciar(modo_dev: bool = False, porta: int = 8000, abrir: bool = True) -> No
     logger.banner("PAINEL — " + ("MODO DESENVOLVEDOR (pode editar)" if modo_dev else "MODO CONSULTA (só ver)"))
     logger.info(f"Aberto em: {url}")
     logger.info("Só este computador tem acesso. Para fechar: Ctrl+C")
+    nuvem = banco.estado_nuvem()
+    logger.info("☁ Base de dados na nuvem (Turso) — tudo o que mudar é guardado online"
+                if nuvem["modo"] == "nuvem" else "Base de dados local (banco/sistema.db) — para guardar na nuvem veja o README")
+    if nuvem["modo"] == "nuvem":
+        def enviar_de_tempos_a_tempos(parar=threading.Event()):
+            while not parar.wait(int(cfg.NUVEM.get("enviar_a_cada_segundos", 30))):
+                banco.enviar_para_nuvem()
+        threading.Thread(target=enviar_de_tempos_a_tempos, daemon=True).start()
     if abrir:
         threading.Timer(0.8, webbrowser.open, [url]).start()
     try:
@@ -219,3 +234,5 @@ def iniciar(modo_dev: bool = False, porta: int = 8000, abrir: bool = True) -> No
         logger.info("Painel fechado.")
     finally:
         servidor.server_close()
+        if banco.enviar_para_nuvem():
+            logger.info("☁ Últimas alterações guardadas na nuvem.")

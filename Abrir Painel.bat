@@ -19,7 +19,7 @@ if not exist ".venv\Scripts\python.exe" (
   echo   Primeira utilizacao: a preparar o ambiente...
   %PY% -m venv .venv || goto falhou
 )
-".venv\Scripts\python.exe" -c "import pandas, openpyxl" >nul 2>nul
+".venv\Scripts\python.exe" -c "import pandas, openpyxl, turso" >nul 2>nul
 if errorlevel 1 (
   echo   A instalar as bibliotecas necessarias...
   ".venv\Scripts\python.exe" -m pip install -q -r requirements.txt || goto falhou

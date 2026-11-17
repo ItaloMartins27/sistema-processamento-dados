@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import configuracoes as cfg
-from src.comum import areas, editor_dados, logger
+from src.comum import areas, banco, editor_dados, logger
 from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
 from src.etapa_10_ia import cliente_ia
 
@@ -177,6 +177,7 @@ def gerar_html(modo: str = "leitura", token: str | None = None, api: bool = Fals
     dados["token"] = token if api else None
     dados["pode_importar"] = bool(api and token and (modo == "dev" or cfg.DASHBOARD.get("importar_no_modo_consulta", True)))
     dados["extensoes"] = cfg.EXTENSOES_ACEITAS
+    dados["nuvem"] = banco.estado_nuvem()
     json_dados = json.dumps(dados, ensure_ascii=False, default=str).replace("</", "<\\/")
     return TEMPLATE.read_text(encoding="utf-8").replace("/*__DADOS__*/null", json_dados)
 
