@@ -5,6 +5,25 @@ from datetime import datetime
 from config import configuracoes as cfg
 
 _logger = None
+_ouvintes = []   # funções avisadas a cada etapa (ex.: o painel mostra o progresso ao vivo)
+
+
+def ouvir(funcao) -> None:
+    """Regista uma função chamada com (tipo, texto) sempre que começa uma etapa ou um ficheiro."""
+    _ouvintes.append(funcao)
+
+
+def deixar_de_ouvir(funcao) -> None:
+    if funcao in _ouvintes:
+        _ouvintes.remove(funcao)
+
+
+def _avisar(tipo: str, numero, texto: str) -> None:
+    for funcao in list(_ouvintes):
+        try:
+            funcao(tipo, numero, texto)
+        except Exception:
+            pass
 
 
 def obter_logger() -> logging.Logger:
@@ -31,6 +50,7 @@ def obter_logger() -> logging.Logger:
 def titulo_etapa(numero, titulo: str) -> None:
     """Mostra um cabeçalho de etapa, ex.: [ETAPA 3] Verificação de Duplicidade."""
     obter_logger().info(f"\n  ▶ [ETAPA {numero}] {titulo}")
+    _avisar("etapa", numero, titulo)
 
 
 def info(msg: str) -> None:
@@ -48,3 +68,4 @@ def erro(msg: str) -> None:
 def banner(texto: str) -> None:
     linha = "=" * 64
     obter_logger().info(f"\n{linha}\n  {texto}\n{linha}")
+    _avisar("banner", None, texto)

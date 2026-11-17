@@ -47,3 +47,28 @@ def mover_arquivo(arquivo: Path, destino: str) -> Path | None:
     shutil.move(str(arquivo), alvo)
     logger.info(f"Arquivo movido para {destino}/{alvo.name}")
     return alvo
+
+
+def receber_ficheiro(nome: str, conteudo: bytes) -> Path:
+    """Guarda em dados/entrada/ um ficheiro enviado pelo painel (arrastar e largar).
+
+    Só aceita as extensões de EXTENSOES_ACEITAS e nunca sai da pasta de entrada.
+    """
+    nome = Path(nome.replace("\\", "/")).name.strip()
+    if not nome or nome.startswith("."):
+        raise ValueError("Nome de ficheiro inválido.")
+    sufixo = Path(nome).suffix.lower()
+    if sufixo not in cfg.EXTENSOES_ACEITAS:
+        aceites = ", ".join(e.lstrip(".").upper() for e in cfg.EXTENSOES_ACEITAS)
+        raise ValueError(f"“{nome}” não é um formato aceite. Use: {aceites}.")
+    if not conteudo:
+        raise ValueError(f"“{nome}” está vazio.")
+    pasta = cfg.PASTAS["entrada"]
+    pasta.mkdir(parents=True, exist_ok=True)
+    alvo, contador = pasta / nome, 1
+    while alvo.exists():
+        alvo = pasta / f"{Path(nome).stem}_{contador}{sufixo}"
+        contador += 1
+    alvo.write_bytes(conteudo)
+    logger.info(f"Ficheiro recebido pelo painel: {alvo.name}")
+    return alvo

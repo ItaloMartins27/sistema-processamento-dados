@@ -407,13 +407,67 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
   .kpi .valor { font-size: 24px; }
   .kpi.largo { grid-column: 1 / -1; order: -1; }
 }
+
+/* ===== Importar ficheiros (arrastar e largar) ===== */
+.btn.accent { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.btn.accent:hover { filter: brightness(1.08); box-shadow: 0 12px 26px -8px rgba(235,104,52,.65); }
+.btn.accent:hover .ic { transform: translateY(-3px); }
+.soltar {
+  display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 16px; margin-top: 18px; padding: 18px 20px;
+  border: 2px dashed var(--axis); border-radius: var(--radius); background: var(--surface); cursor: pointer;
+  transition: border-color .25s, background-color .25s, transform .25s var(--ease), box-shadow .25s;
+}
+.soltar:hover, .soltar:focus-visible { border-color: var(--accent); box-shadow: var(--shadow-hover); transform: translateY(-2px); outline: none; }
+.soltar.sobre { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); transform: scale(1.01); }
+.soltar .ico-grande { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); transition: transform .3s var(--ease); }
+.soltar:hover .ico-grande, .soltar.sobre .ico-grande { transform: translateY(-4px) rotate(-4deg); }
+.soltar b { display: block; font-size: 16px; }
+.soltar span { color: var(--ink-2); font-size: 14px; }
+@media (max-width: 620px) { .soltar { grid-template-columns: 44px 1fr; } .soltar .ico-grande { width: 44px; height: 44px; } .soltar .btn { grid-column: 1 / -1; justify-content: center; } }
+#arrastar {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none;
+  background: rgba(10,12,16,.62); backdrop-filter: blur(4px); color: #fff; animation: subir .2s var(--ease);
+}
+#arrastar div { display: grid; justify-items: center; gap: 12px; padding: 40px 56px; border: 3px dashed rgba(255,255,255,.7); border-radius: 24px; font-size: 22px; font-weight: 700; text-align: center; }
+#arrastar .ic { width: 48px; height: 48px; }
+#dlg-importar { max-width: 640px; }
+.etapas-imp { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 2px 10px; grid-template-rows: repeat(6, auto); grid-auto-flow: column; }
+@media (max-width: 560px) { .etapas-imp { grid-template-rows: none; grid-auto-flow: row; } }
+.etapas-imp li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; padding: 7px 10px; border-radius: 10px; color: var(--muted); transition: background-color .3s, color .3s; }
+.etapas-imp .bola { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 2px solid var(--grid); background: var(--surface); transition: all .3s var(--ease); }
+.etapas-imp li.ativa { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.etapas-imp li.ativa .bola { border-color: var(--accent); color: var(--accent); animation: rodar-borda 1s linear infinite; border-top-color: transparent; }
+.etapas-imp li.feita { color: var(--ink); }
+.etapas-imp li.feita .bola { background: var(--good); border-color: var(--good); color: #fff; transform: scale(1.05); }
+.etapas-imp li.saltada { color: var(--muted); text-decoration: line-through; opacity: .7; }
+@keyframes rodar-borda { to { transform: rotate(360deg); } }
+.imp-estado { min-height: 22px; color: var(--ink-2); font-size: 14px; }
+.imp-barra { height: 6px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
+.imp-barra i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .4s var(--ease); }
+.imp-res { list-style: none; padding: 0; margin: 14px 0 20px; display: grid; gap: 8px; }
+.imp-res li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); animation: subir .35s var(--ease) both; }
+.imp-res .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; }
+.imp-res .ok { background: var(--good-bg); color: var(--good-ink); }
+.imp-res .atencao { background: var(--warn-bg); color: var(--warn-ink); }
+.imp-res .erro { background: var(--crit-bg); color: var(--critical); }
+.imp-res small { display: block; color: var(--ink-2); }
+/* Desfazer */
+#toast .desfazer { margin-left: 6px; padding: 5px 12px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; transition: background-color .2s, transform .2s var(--ease); }
+#toast .desfazer:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
+#toast.com-acao { pointer-events: auto; }
+.atividade .desfazer { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color .2s, transform .2s var(--ease), box-shadow .2s; }
+.atividade .desfazer:hover { background: var(--surface); box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+.atividade .desfazer:hover .ic { transform: rotate(-40deg); }
+.atividade .desfazer .ic { transition: transform .3s var(--ease); }
+.atividade .desfeito { color: var(--muted); font-size: 12.5px; font-style: italic; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
   body { background: #fff; }
   .hero { background: none; color: #000; padding: 0 0 12px; }
-  .hero::before, .hero::after, .acoes, .abas, .banner, #tip, #toast, .btn, .switch, .chips, .icone-btn, #base-sql { display: none !important; }
+  .hero::before, .hero::after, .acoes, .abas, .banner, .soltar, .atividade .desfazer, #tip, #toast, .btn, .switch, .chips, .icone-btn, #base-sql { display: none !important; }
   .saudacao span, .empresa, .atualizado { color: #333; }
   .lift { margin-top: 12px; }
   .card { box-shadow: none; break-inside: avoid; }
@@ -434,6 +488,7 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
       </div>
     </div>
     <div class="acoes">
+      <button class="btn accent" id="btn-importar" type="button" title="Enviar ficheiros Excel, CSV ou TXT para o painel" hidden></button>
       <button class="btn ghost" id="btn-guia" type="button" title="Guia rápido de utilização"></button>
       <button class="btn ghost" id="btn-imprimir" type="button" title="Imprimir ou guardar em PDF"></button>
       <button class="btn ghost icon-only" id="btn-tema" type="button" aria-label="Mudar entre modo claro e escuro" title="Modo claro / escuro"></button>
@@ -458,6 +513,12 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
       <button class="btn primary" id="banner-guia" type="button">Ver guia rápido</button>
       <button class="fechar" id="banner-fechar" type="button" aria-label="Fechar aviso"></button>
     </div>
+    <div class="soltar" id="soltar" role="button" tabindex="0" hidden aria-label="Adicionar ficheiros: arraste para aqui ou clique para escolher">
+      <span class="ico-grande" id="soltar-ico"></span>
+      <div><b>Tem ficheiros novos? Arraste-os para aqui</b><span id="soltar-sub">Excel, CSV ou TXT. O sistema verifica, limpa, organiza e atualiza o painel sozinho.</span></div>
+      <button class="btn primary" id="soltar-btn" type="button" tabindex="-1"></button>
+    </div>
+    <input type="file" id="ficheiro-input" multiple hidden>
   </div>
 
   <section id="sec-areas">
@@ -574,6 +635,18 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
     </div>
   </form>
 </dialog>
+<dialog id="dlg-importar" aria-labelledby="imp-titulo">
+  <div class="guia">
+    <h2 id="imp-titulo">A tratar os seus ficheiros</h2>
+    <p class="sub" id="imp-sub">Cada passo do processo acende-se à medida que é feito.</p>
+    <div class="imp-estado" id="imp-estado"></div>
+    <div class="imp-barra"><i id="imp-barra"></i></div>
+    <ol class="etapas-imp" id="imp-etapas"></ol>
+    <ul class="imp-res" id="imp-res" hidden></ul>
+    <button class="btn primary" id="imp-ok" type="button" style="width:100%" disabled>A trabalhar…</button>
+  </div>
+</dialog>
+<div id="arrastar" hidden><div><span id="arrastar-ico"></span>Largue os ficheiros para os adicionar</div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" role="status" aria-live="polite"></div>
 
@@ -925,16 +998,27 @@ const EVENTOS = {
   duplicado_nao_processado: (h) => ({ cls: "atencao", ico: "copia", txt: `<b>${esc(h.nome_arquivo)}</b> era repetido e foi ignorado` }),
   erro: (h) => ({ cls: "erro", ico: "erro", txt: h.nome_arquivo ? `<b>${esc(h.nome_arquivo)}</b> não pôde ser lido` : "Ocorreu um problema durante o tratamento" }),
   exportacao_txt: () => ({ cls: "", ico: "descarregar", txt: "Relatórios para a equipa foram gerados" }),
-  edicao_manual: (h, d) => ({ cls: "", ico: "lapis", txt: `Dados alterados manualmente${d.tabela ? ` em <b>${esc(rotuloTabela(d.tabela))}</b>` : ""}${d.registo ? ` (registo nº ${d.registo})` : ""}` }),
+  edicao_manual: (h, d) => {
+    const onde = d.tabela ? ` em <b>${esc(rotuloTabela(d.tabela))}</b>` : "", reg = d.registo ? ` (registo nº ${d.registo})` : "";
+    if (d.desfaz) return { cls: "", ico: "desfazer", txt: `Uma alteração foi desfeita${onde}${reg}` };
+    const txt = { alterar: "Registo alterado", inserir: "Novo registo criado", apagar: "Registo apagado", sql: "Dados alterados com SQL" }[d.acao] || "Dados alterados manualmente";
+    return { cls: "", ico: "lapis", txt: `${txt}${onde}${reg}` };
+  },
   classificacao_ia: (h, d) => ({ cls: "", ico: "brilho", txt: `A inteligência artificial organizou ${plural(d.linhas_movidas || 0, "registo", "registos")}` }),
 };
 function renderAtividade() {
   const lista = D.historico.filter(h => EVENTOS[h.tipo_evento]);
   const mostrar = estado.maisAtividade ? lista : lista.slice(0, 6);
+  const det = (h) => { try { const d = JSON.parse(h.detalhe); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; } };
+  const desfeitos = new Set(D.historico.filter(h => h.tipo_evento === "edicao_manual").map(h => det(h).desfaz).filter(Boolean));
   $("#atividade").innerHTML = mostrar.length ? mostrar.map(h => {
-    let d = {}; try { d = JSON.parse(h.detalhe) || {}; } catch (e) {}
-    const ev = EVENTOS[h.tipo_evento](h, typeof d === "object" ? d : {});
-    return `<li><span class="ico ${ev.cls}">${ic(ev.ico)}</span><div><div>${ev.txt}</div><div class="quando">${quando(h.data_hora)}</div></div></li>`;
+    const d = det(h), ev = EVENTOS[h.tipo_evento](h, d);
+    let extra = "";
+    if (h.tipo_evento === "edicao_manual" && ["alterar", "inserir", "apagar"].includes(d.acao) && !d.desfaz) {
+      if (desfeitos.has(h.id)) extra = `<div class="desfeito">Desfeito</div>`;
+      else if (DEV) extra = `<button class="desfazer" type="button" data-desfazer="${h.id}">${ic("desfazer", "sm")}Desfazer</button>`;
+    }
+    return `<li><span class="ico ${ev.cls}">${ic(ev.ico)}</span><div><div>${ev.txt}</div><div class="quando">${quando(h.data_hora)}</div>${extra}</div></li>`;
   }).join("") : `<li><div class="vazio" style="grid-column:1/-1">Sem atividade ainda.</div></li>`;
   const btn = $("#btn-mais");
   btn.hidden = lista.length <= 6;
@@ -974,6 +1058,7 @@ function montarGuia() {
     ["lupa", "Pesquise e descarregue", "Escreva na caixa de pesquisa para encontrar o que procura. O botão “Descarregar para Excel” guarda a lista."],
     ["alerta", "Fique atento aos avisos", "A caixa “Precisa de atenção” mostra o que deve ser revisto. Basta clicar."],
   ];
+  if (D.pode_importar) passos.unshift(["subir", "Adicione ficheiros novos", "Arraste um Excel ou CSV para o painel (ou clique em “Adicionar ficheiros”). O sistema trata tudo sozinho e mostra cada passo."]);
   $("#guia-passos").innerHTML = passos.map(([i, t, d]) => `<li><span class="ico">${ic(i)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("");
 }
 const abrirGuia = () => { const g = $("#guia"); if (g.showModal) g.showModal(); else g.setAttribute("open", ""); };
@@ -998,6 +1083,9 @@ Object.assign(ICONES, {
   codigo: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
   atualizar: '<path d="M20 11a8 8 0 0 0-14.9-3.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3.5M20 20v-4h-4"/>',
   executar: '<path d="M7 4.5v15l12-7.5z"/>',
+  desfazer: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  visto: '<path d="M6 12.5l4 4L18 8"/>',
+  subir: '<path d="M12 16V4"/><path d="M7 8.5l5-5 5 5"/><path d="M5 20h14"/>',
 });
 const DEV = D.modo === "dev" && !!D.api && !!D.token;
 const AUTOMATICAS = ["importacao_id", "data_importacao", "arquivo_origem", "outlier", "outlier_colunas", "categoria"];
@@ -1008,13 +1096,30 @@ const corTabela = (nome) => nome.startsWith("dados_") ? `var(--c-${nome.slice(6)
 const ehNumCol = (t, c) => /INT|REAL|NUM/.test(((t.colunas.find(x => x.nome === c) || {}).tipo) || "");
 
 let toastTimer;
-function toast(msg, erro = false) {
+function toast(msg, erro = false, acao = null) {
   const el = $("#toast");
   el.innerHTML = `${ic(erro ? "erro" : "ok", "sm")}<span>${esc(msg)}</span>`;
+  if (acao) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "desfazer"; b.textContent = acao.rotulo;
+    b.addEventListener("click", () => { el.classList.remove("ver", "com-acao"); acao.fn(); });
+    el.append(b);
+  }
   el.classList.toggle("erro", erro);
+  el.classList.toggle("com-acao", !!acao);
   el.classList.add("ver");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("ver"), erro ? 5000 : 2600);
+  toastTimer = setTimeout(() => el.classList.remove("ver", "com-acao"), acao ? 8000 : erro ? 5000 : 2600);
+}
+const comDesfazer = (hid) => hid ? { rotulo: "Desfazer", fn: () => desfazerEdicao(hid) } : null;
+
+async function desfazerEdicao(hid) {
+  try {
+    const r = await api("desfazer", { historico_id: hid });
+    await recarregarBase();
+    if (!$("#vista-base").hidden) renderBD();
+    toast(`Desfeito: ${{ alterar: "alteração", inserir: "novo registo", apagar: "registo apagado" }[r.acao] || "alteração"} em ${rotuloTabela(r.tabela)}`);
+  } catch (e) { toast(e.message, true); }
 }
 
 async function api(acao, corpo) {
@@ -1023,7 +1128,7 @@ async function api(acao, corpo) {
     resposta = await fetch(`/api/${acao}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Token": D.token }, body: JSON.stringify(corpo) });
     json = await resposta.json();
   } catch (e) {
-    throw new Error("Sem ligação ao painel. Confirme que o comando “python main.py painel --dev” continua aberto.");
+    throw new Error("Sem ligação ao painel. Confirme que a janela que abriu o painel continua aberta.");
   }
   if (!resposta.ok || !json.ok) throw new Error(json.erro || "Não foi possível guardar.");
   return json;
@@ -1032,6 +1137,13 @@ async function recarregarBase() {
   const r = await fetch("/api/base"); const j = await r.json();
   if (!j.ok) throw new Error(j.erro);
   D.base = j.base;
+  await recarregarAtividade();
+}
+async function recarregarAtividade() {
+  try {
+    const j = await (await fetch("/api/historico")).json();
+    if (j.ok) { D.historico = j.historico; renderAtividade(); }
+  } catch (e) { /* a atividade fica como estava */ }
 }
 
 function renderBDTopo() {
@@ -1147,7 +1259,8 @@ function iniciarEdicao(td) {
       const r = await api("editar", { tabela: t.nome, registo: id, alteracoes: { [col]: inp.value } });
       Object.assign(linha, r.linha);
       renderBDTabela(); piscar(id);
-      toast(`Registo nº ${id} guardado`);
+      toast(`Registo nº ${id} guardado`, false, comDesfazer(r.historico_id));
+      recarregarAtividade();
     } catch (e) { renderBDTabela(); toast(e.message, true); }
   };
   inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); terminar(true); } if (e.key === "Escape") terminar(false); });
@@ -1156,12 +1269,13 @@ function iniciarEdicao(td) {
 
 async function apagarRegisto(id) {
   const t = tabelaBD(bd.tabela);
-  if (!confirm(`Apagar o registo nº ${id} de “${t.rotulo}”?\n\nEsta ação não pode ser desfeita (fica registada no histórico).`)) return;
+  if (!confirm(`Apagar o registo nº ${id} de “${t.rotulo}”?\n\nSe mudar de ideias, pode desfazer logo a seguir ou na “Atividade recente”.`)) return;
   try {
-    await api("apagar", { tabela: t.nome, registo: id });
+    const r = await api("apagar", { tabela: t.nome, registo: id });
     t.linhas = t.linhas.filter(l => l._rowid !== id); t.total--;
     renderBDLista(); renderBDTabela();
-    toast(`Registo nº ${id} apagado`);
+    toast(`Registo nº ${id} apagado`, false, comDesfazer(r.historico_id));
+    recarregarAtividade();
   } catch (e) { toast(e.message, true); }
 }
 
@@ -1186,7 +1300,8 @@ async function guardarNovo(ev) {
     Object.assign(bd, { termo: "", ordem: null }); $("#base-pesquisa").value = "";
     bd.pagina = Math.ceil(t.linhas.length / bd.porPagina) - 1;
     renderBDLista(); renderBDTabela(); piscar(r.linha._rowid);
-    toast(`Registo nº ${r.linha._rowid} criado`);
+    toast(`Registo nº ${r.linha._rowid} criado`, false, comDesfazer(r.historico_id));
+    recarregarAtividade();
   } catch (e) { toast(e.message, true); }
 }
 
@@ -1310,12 +1425,154 @@ function iniciarAbas() {
   });
 }
 
+/* ================= Importar ficheiros (arrastar e largar) ================= */
+const PASSOS_IMP = [
+  ["1", "Receber os ficheiros"], ["2", "Registar a chegada"], ["3", "Verificar se é repetido"],
+  ["4", "Ler o conteúdo"], ["5", "Limpar e corrigir"], ["6", "Organizar por área"],
+  ["7", "Guardar na base de dados"], ["8", "Criar relatórios para a equipa"], ["9", "Registar no histórico"],
+  ["10", "Resumo inteligente"], ["11", "Atualizar o painel"],
+];
+const imp = { fila: [], vistos: new Set(), atual: null, total: 0, n: 0, fim: null, timer: null };
+const extensaoOk = (nome) => (D.extensoes || []).includes(("." + nome.split(".").pop()).toLowerCase());
+
+function marcarPasso(num) {
+  document.querySelectorAll("#imp-etapas li").forEach(li => {
+    const n = li.dataset.n;
+    if (n === num) { li.className = "ativa"; li.querySelector(".bola").textContent = n; }
+    else if (li.className === "ativa") { li.className = "feita"; li.querySelector(".bola").innerHTML = ic("visto", "sm"); }
+  });
+  imp.vistos.add(num);
+  $("#imp-barra").style.width = `${Math.round(100 * imp.vistos.size / PASSOS_IMP.length)}%`;
+}
+
+function animarFila() {
+  if (imp.timer) return;
+  const passo = () => {
+    const ev = imp.fila.shift();
+    if (!ev) { imp.timer = null; if (imp.fim) mostrarResultadoImp(); return; }
+    if (ev.arquivo) { imp.n++; $("#imp-estado").innerHTML = `A tratar <b>${esc(ev.arquivo)}</b>${imp.total > 1 ? ` — ficheiro ${Math.min(imp.n, imp.total)} de ${imp.total}` : ""}`; }
+    if (ev.etapa) marcarPasso(ev.etapa);
+    imp.timer = setTimeout(passo, ev.etapa ? (reduzMovimento ? 80 : 420) : 0);
+  };
+  passo();
+}
+
+function mostrarResultadoImp() {
+  const { resultado, erro } = imp.fim;
+  document.querySelectorAll("#imp-etapas li").forEach(li => {
+    if (li.className === "ativa") { li.className = "feita"; li.querySelector(".bola").innerHTML = ic("visto", "sm"); }
+    else if (!li.className) li.className = "saltada";
+  });
+  $("#imp-barra").style.width = "100%";
+  const res = $("#imp-res");
+  if (erro) {
+    res.innerHTML = `<li><span class="ico erro">${ic("erro")}</span><div><b>Não foi possível concluir</b><small>${esc(erro)}</small></div></li>`;
+  } else {
+    res.innerHTML = (resultado || []).map((r, i) => {
+      const [cls, icone, txt] = r.status === "processado" ? ["ok", "ok", plural(r.linhas_gravadas, "registo organizado", "registos organizados")]
+        : r.status === "duplicado" ? ["atencao", "copia", "Já tinha sido recebido antes — foi ignorado para não duplicar dados."]
+        : ["erro", "erro", "Não foi possível ler este ficheiro. Verifique se está completo e no formato certo."];
+      return `<li style="animation-delay:${i * 90}ms"><span class="ico ${cls}">${ic(icone)}</span><div><b>${esc(r.arquivo)}</b><small>${esc(txt)}</small></div></li>`;
+    }).join("") || `<li><span class="ico atencao">${ic("alerta")}</span><div><b>Nenhum ficheiro novo foi encontrado</b></div></li>`;
+  }
+  res.hidden = false;
+  const ok = (resultado || []).filter(r => r.status === "processado").length;
+  $("#imp-titulo").textContent = erro ? "Algo correu mal" : "Concluído!";
+  $("#imp-sub").textContent = erro ? "Os ficheiros ficaram guardados. Pode tentar novamente." : "Veja abaixo o que aconteceu a cada ficheiro.";
+  $("#imp-estado").textContent = "";
+  const b = $("#imp-ok");
+  b.disabled = false;
+  b.innerHTML = `${ic("seta", "sm")}Ver o painel atualizado`;
+  b.onclick = () => {
+    try { sessionStorage.setItem("painel-aviso", ok ? `Painel atualizado com ${plural(ok, "ficheiro novo", "ficheiros novos")}` : "Painel atualizado"); } catch (e) {}
+    location.reload();
+  };
+  b.focus();
+}
+
+async function acompanhar() {
+  try {
+    const j = await (await fetch("/api/progresso")).json();
+    const novos = j.eventos.slice(imp.visto || 0);
+    imp.visto = j.eventos.length;
+    imp.fila.push(...novos);
+    if (!j.a_correr) { imp.fim = { resultado: j.resultado, erro: j.erro }; animarFila(); return; }
+    animarFila();
+  } catch (e) { imp.fim = { erro: "Perdeu-se a ligação ao painel." }; animarFila(); return; }
+  setTimeout(acompanhar, 300);
+}
+
+async function importar(lista) {
+  if (!D.pode_importar) return;
+  const ficheiros = [...lista], aceites = ficheiros.filter(f => extensaoOk(f.name)), recusados = ficheiros.filter(f => !extensaoOk(f.name));
+  if (recusados.length) toast(`${recusados.map(f => f.name).join(", ")}: formato não aceite (use Excel, CSV ou TXT).`, true);
+  if (!aceites.length) return;
+
+  Object.assign(imp, { fila: [], vistos: new Set(), total: aceites.length, n: 0, fim: null, visto: 0 });
+  $("#imp-titulo").textContent = "A tratar os seus ficheiros";
+  $("#imp-sub").textContent = "Cada passo do processo acende-se à medida que é feito.";
+  $("#imp-etapas").innerHTML = PASSOS_IMP.map(([n, t]) => `<li data-n="${n}"><span class="bola">${n}</span><span>${t}</span></li>`).join("");
+  $("#imp-res").hidden = true; $("#imp-barra").style.width = "0";
+  const b = $("#imp-ok"); b.disabled = true; b.textContent = "A trabalhar…";
+  $("#dlg-importar").showModal();
+
+  try {
+    for (const [i, f] of aceites.entries()) {
+      $("#imp-estado").innerHTML = `A enviar <b>${esc(f.name)}</b>${aceites.length > 1 ? ` (${i + 1} de ${aceites.length})` : ""}…`;
+      let r, j;
+      try {
+        r = await fetch("/api/enviar", { method: "POST", body: f,
+          headers: { "X-Token": D.token, "X-Nome-Ficheiro": encodeURIComponent(f.name), "Content-Type": "application/octet-stream" } });
+        j = await r.json();
+      } catch (e) { throw new Error("Sem ligação ao painel. Confirme que a janela que abriu o painel continua aberta."); }
+      if (!r.ok || !j.ok) throw new Error(j.erro || "Não foi possível enviar o ficheiro.");
+    }
+    await api("processar", {});
+    acompanhar();
+  } catch (e) {
+    imp.fim = { erro: e.message }; mostrarResultadoImp();
+  }
+}
+
+function iniciarImportar() {
+  try { const aviso = sessionStorage.getItem("painel-aviso"); if (aviso) { sessionStorage.removeItem("painel-aviso"); setTimeout(() => toast(aviso), 600); } } catch (e) {}
+  if (!D.pode_importar) return;
+  const input = $("#ficheiro-input"), zona = $("#soltar");
+  input.accept = (D.extensoes || []).join(",");
+  $("#btn-importar").hidden = false;
+  $("#btn-importar").innerHTML = `${ic("subir", "sm")}Adicionar ficheiros`;
+  zona.hidden = false;
+  $("#soltar-ico").innerHTML = ic("subir");
+  $("#soltar-btn").innerHTML = `${ic("pasta", "sm")}Escolher ficheiros`;
+  $("#arrastar-ico").innerHTML = ic("subir");
+  const escolher = () => input.click();
+  $("#btn-importar").addEventListener("click", escolher);
+  zona.addEventListener("click", escolher);
+  zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolher(); } });
+  input.addEventListener("change", () => { importar(input.files); input.value = ""; });
+
+  // arrastar para qualquer sítio da página
+  let profundidade = 0;
+  const temFicheiros = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+  addEventListener("dragenter", e => { if (!temFicheiros(e)) return; e.preventDefault(); profundidade++; $("#arrastar").hidden = false; zona.classList.add("sobre"); });
+  addEventListener("dragover", e => { if (temFicheiros(e)) e.preventDefault(); });
+  addEventListener("dragleave", e => { if (!temFicheiros(e)) return; if (--profundidade <= 0) { profundidade = 0; $("#arrastar").hidden = true; zona.classList.remove("sobre"); } });
+  addEventListener("drop", e => {
+    if (!temFicheiros(e)) return;
+    e.preventDefault(); profundidade = 0; $("#arrastar").hidden = true; zona.classList.remove("sobre");
+    if ($("#dlg-importar").open) return;
+    importar(e.dataTransfer.files);
+  });
+  $("#dlg-importar").addEventListener("cancel", e => { if ($("#imp-ok").disabled) e.preventDefault(); });
+}
+
 /* ================= arranque ================= */
 aplicarCores();
 estado.area = (D.categorias[0] || {}).chave;
 renderCabecalho(); renderKPIs(); renderAreas(); renderAvisos(); renderSituacao();
 renderChips(); renderExplorador(); renderAtividade(); renderResumo(); montarGuia();
-iniciarAbas(); iniciarBD();
+iniciarAbas(); iniciarBD(); iniciarImportar();
+document.addEventListener("click", e => { const b = e.target.closest("[data-desfazer]"); if (b) { b.disabled = true; desfazerEdicao(Number(b.dataset.desfazer)); } });
 mostrarVista(location.hash === "#base" ? "base" : "painel");
 
 let vistoGuia = false; try { vistoGuia = localStorage.getItem("painel-guia-visto") === "1"; } catch (e) {}

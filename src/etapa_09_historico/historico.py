@@ -12,16 +12,18 @@ from src.comum.banco import conexao
 
 
 def registrar(tipo_evento: str, nome_arquivo: str | None = None,
-              importacao_id: int | None = None, detalhe=None) -> None:
+              importacao_id: int | None = None, detalhe=None) -> int:
+    """Regista um acontecimento e devolve o número (id) dele no histórico."""
     if detalhe is not None and not isinstance(detalhe, str):
         detalhe = json.dumps(detalhe, ensure_ascii=False, default=str)
     with conexao() as con:
-        con.execute(
+        cur = con.execute(
             "INSERT INTO historico (data_hora, tipo_evento, importacao_id, nome_arquivo, detalhe) "
             "VALUES (?, ?, ?, ?, ?)",
             (datetime.now().isoformat(timespec="seconds"), tipo_evento,
              importacao_id, nome_arquivo, detalhe),
         )
+        return cur.lastrowid
 
 
 def listar(limite: int = 30, tipo_evento: str | None = None) -> pd.DataFrame:

@@ -23,6 +23,8 @@ PONTO DE ENTRADA DO SISTEMA
   python main.py inserir dados_estoque descricao=Cimento stock_atual=40
   python main.py apagar dados_outros 2                 → apaga o registo nº 2 (pede confirmação)
   python main.py executar "UPDATE dados_vendas SET ..."→ executa SQL de alteração (pede confirmação)
+  python main.py desfazer 57                           → anula a edição nº 57 do histórico
+  python main.py historico --tipo edicao_manual        → lista as edições (e o nº de cada uma)
 """
 import argparse
 import sqlite3
@@ -104,6 +106,9 @@ def comandos_base(args) -> None:
             logger.info(f"Registo nº {args.registo} apagado ✔")
         else:
             print("Cancelado.")
+    elif c == "desfazer":
+        r = editor_dados.desfazer(args.historico_id, origem="linha de comando")
+        logger.info(f"Edição nº {args.historico_id} desfeita ✔ ({r['acao']} em {r['tabela']}, registo nº {r['registo']})")
     elif c == "executar":
         if not args.sql.strip().lower().startswith(("select", "with")) and \
                 not _confirmar("Esta instrução vai ALTERAR a base de dados. Continuar?", args.sim):
@@ -137,6 +142,7 @@ def main():
     p = sub.add_parser("inserir"); p.add_argument("tabela"); p.add_argument("valores", nargs="+")
     p = sub.add_parser("apagar"); p.add_argument("tabela"); p.add_argument("registo", type=int); p.add_argument("--sim", action="store_true")
     p = sub.add_parser("executar"); p.add_argument("sql"); p.add_argument("--sim", action="store_true")
+    p = sub.add_parser("desfazer"); p.add_argument("historico_id", type=int)
     args = parser.parse_args()
 
     preparar_pastas()
@@ -169,7 +175,7 @@ def main():
     elif comando == "painel":
         from src.etapa_11_dashboard import servidor
         servidor.iniciar(modo_dev=args.dev, porta=args.porta, abrir=not args.nao_abrir)
-    elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar"):
+    elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar", "desfazer"):
         try:
             comandos_base(args)
         except (ValueError, sqlite3.Error) as e:

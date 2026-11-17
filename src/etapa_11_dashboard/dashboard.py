@@ -171,7 +171,9 @@ def gerar_html(modo: str = "leitura", token: str | None = None, api: bool = Fals
     dados["base"] = editor_dados.ler_base()
     dados["modo"] = modo if api else "leitura"
     dados["api"] = api
-    dados["token"] = token if (api and modo == "dev") else None
+    dados["token"] = token if api else None
+    dados["pode_importar"] = bool(api and token and (modo == "dev" or cfg.DASHBOARD.get("importar_no_modo_consulta", True)))
+    dados["extensoes"] = cfg.EXTENSOES_ACEITAS
     json_dados = json.dumps(dados, ensure_ascii=False, default=str).replace("</", "<\\/")
     return TEMPLATE.read_text(encoding="utf-8").replace("/*__DADOS__*/null", json_dados)
 

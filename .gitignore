@@ -21,3 +21,6 @@ saida/dashboard/*
 .DS_Store
 .idea/
 .vscode/
+
+# Testes
+.pytest_cache/

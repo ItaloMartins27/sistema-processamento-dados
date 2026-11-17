@@ -4,6 +4,7 @@
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
 ![IA](https://img.shields.io/badge/IA-Claude%20(opcional)-D97757)
+[![Testes](https://github.com/ItaloMartins27/sistema-processamento-dados/actions/workflows/testes.yml/badge.svg)](https://github.com/ItaloMartins27/sistema-processamento-dados/actions/workflows/testes.yml)
 
 Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os dados, guarda tudo em SQL, exporta para os analistas e gera resumos com Inteligência Artificial**, com um **dashboard** para acompanhar tudo.
 
@@ -50,6 +51,24 @@ Foi construído a seguir o fluxograma do projeto. Cada caixa do fluxograma é um
 
 ## Como usar
 
+### Sem terminal (para o cliente)
+
+1. Instale o **Python 3** em [python.org](https://www.python.org/downloads/). No Windows, marque **"Add Python to PATH"**.
+2. Dê **duplo clique** em:
+
+   | | Cliente (só ver e adicionar ficheiros) | Desenvolvedor (pode editar a base) |
+   |---|---|---|
+   | **Mac** | `Abrir Painel.command` | `Abrir Painel (Desenvolvedor).command` |
+   | **Windows** | `Abrir Painel.bat` | `Abrir Painel (Desenvolvedor).bat` |
+
+3. O painel abre no navegador. **Arraste os ficheiros Excel ou CSV para dentro dele** e o resto é automático.
+
+Na primeira vez o ficheiro prepara tudo sozinho (cria o ambiente e instala as bibliotecas, 1 a 2 minutos). Das outras vezes abre logo. A janela preta tem de ficar aberta enquanto usa o painel.
+
+> No Mac, se aparecer "não é possível abrir porque é de um programador não identificado", clique com o botão direito no ficheiro → **Abrir** → **Abrir**. Só é preciso fazer isto uma vez.
+
+### Pela linha de comando
+
 ```bash
 git clone https://github.com/ItaloMartins27/sistema-processamento-dados.git
 cd sistema-processamento-dados
@@ -81,6 +100,8 @@ Para usar os seus dados, coloque os arquivos (`.csv`, `.txt`, `.xlsx`, `.json`) 
 | `python main.py inserir dados_estoque descricao=Cimento stock_atual=40` | Cria um registo |
 | `python main.py apagar dados_outros 2` | Apaga o registo nº 2 (pede confirmação) |
 | `python main.py executar "UPDATE …"` | Executa SQL de alteração (pede confirmação) |
+| `python main.py desfazer 57` | Anula a edição nº 57 do histórico |
+| `python -m pytest` | Corre os testes automáticos |
 
 ## Dashboard
 
@@ -92,6 +113,7 @@ O painel foi pensado para **o cliente final**, incluindo quem não tem costume d
 - **Precisa de atenção:** lista de avisos em linguagem simples (valores fora do normal, registos sem área, ficheiros repetidos ou com erro). Um clique mostra exatamente o que rever.
 - **Os seus dados:** escolher a área, pesquisar, filtrar "só valores fora do normal" e **Descarregar para Excel**.
 - **Atividade recente e resumo** em frases curtas, escritas pela IA quando está ligada.
+- **Adicionar ficheiros a arrastar** (só com o painel aberto por `python main.py painel` ou pelo duplo clique). Arraste um Excel, CSV ou TXT para qualquer sítio da página, ou clique em **Adicionar ficheiros**. Uma janela mostra **cada passo do fluxograma a acontecer** e, no fim, o que aconteceu a cada ficheiro: tratado, repetido ou com erro.
 - **Guia rápido "Como usar"** com 4 passos, mostrado na primeira visita.
 - **Imprimir / guardar em PDF** e **modo claro/escuro**.
 - **Animações suaves:** botões que sobem e brilham ao passar o rato, cartões que se levantam, números que contam até ao valor e barras que crescem. Respeita a opção "reduzir movimento" do sistema.
@@ -106,6 +128,12 @@ Cada categoria tem sempre a mesma cor: **Construção** laranja/terracota, **Ven
 
 Há uma versão de demonstração, feita com os dados de exemplo, em [`docs/index.html`](docs/index.html). Basta abri-la no navegador.
 
+**Adicionar ficheiros a arrastar.** Cada passo do fluxograma acende-se à medida que é feito. Um ficheiro repetido é detetado mesmo com outro nome:
+
+![Importar ficheiros a arrastar](docs/img/importar-ficheiros.png)
+
+O cliente também pode importar ficheiros. Para reservar isso ao desenvolvedor, ponha `"importar_no_modo_consulta": False` em `config/configuracoes.py` → `DASHBOARD`.
+
 ### Aba "Base de dados": consulta para o cliente, edição para o desenvolvedor
 
 Uma segunda aba mostra **todas as tabelas guardadas**, tal como estão no banco. Pode-se escolher a tabela, pesquisar, ordenar por coluna, mudar de página e descarregar para Excel.
@@ -117,6 +145,8 @@ Uma segunda aba mostra **todas as tabelas guardadas**, tal como estão no banco.
 | Editar uma célula (duplo clique → Enter) | — | ✔ |
 | Criar / apagar registos | — | ✔ |
 | Consola SQL | — | ✔ |
+| Botão **Desfazer** (no aviso e na Atividade recente) | — | ✔ |
+| Adicionar ficheiros a arrastar | ✔ (configurável) | ✔ |
 | Nome técnico e tipo de cada coluna | — | ✔ |
 
 | Modo desenvolvedor | Modo consulta (cliente) |
@@ -135,21 +165,33 @@ Uma segunda aba mostra **todas as tabelas guardadas**, tal como estão no banco.
    ed.inserir_registo("dados_estoque", {"descricao": "Cimento", "stock_atual": 40})
    ed.apagar_registo("dados_outros", 2)
    ed.executar_sql("UPDATE dados_vendas SET valor_total = 0 WHERE id_venda = 9")
+   ed.desfazer(57)   # anula a edição nº 57 do histórico
    ```
+
+**Desfazer.** Cada edição guarda o valor anterior no histórico, por isso qualquer alteração, criação ou remoção pode ser anulada:
+- no aviso que aparece logo a seguir à edição (botão **Desfazer**);
+- na **Atividade recente**, ao lado de cada edição;
+- com `python main.py desfazer <nº>`, usando o nº mostrado por `python main.py historico --tipo edicao_manual`.
+
+A anulação também fica registada. Uma edição só pode ser desfeita uma vez, e as alterações feitas com SQL livre não podem ser desfeitas automaticamente.
 
 **Regras de segurança:**
 - O controle de importação e o histórico são de **auditoria**: podem ser vistos, nunca alterados.
 - Os valores são validados: uma coluna de números não aceita texto, e `1.234,50 €` é convertido sozinho.
 - O servidor só aceita ligações **deste computador** (127.0.0.1).
-- As alterações exigem um código secreto criado em cada arranque, que fica só dentro da página aberta.
+- Qualquer envio (ficheiros ou alterações) exige um código secreto criado em cada arranque, que fica só dentro da página aberta.
+- Os ficheiros enviados só são aceites nos formatos permitidos, até 50 MB, e ficam sempre dentro de `dados/entrada/`.
 - O ficheiro HTML enviado ao cliente é sempre só de consulta.
 
 ## Estrutura de pastas
 
 ```
 sistema_processamento/
+├── Abrir Painel.command / .bat       ← ★ duplo clique para abrir o painel (Mac / Windows)
+├── Abrir Painel (Desenvolvedor).*    ← o mesmo, em modo desenvolvedor
 ├── main.py                           ← ponto de entrada (comandos)
 ├── requirements.txt                  ← bibliotecas
+├── pytest.ini                        ← configuração dos testes
 ├── config/
 │   └── configuracoes.py              ← ★ tudo o que se pode mudar está aqui
 ├── src/
@@ -178,8 +220,29 @@ sistema_processamento/
 │   └── dashboard/      ← painel visual (index.html)
 ├── logs/               ← registo de cada execução
 ├── docs/               ← demonstração do dashboard e imagens do README
-└── exemplos/           ← gerador de dados de teste
+├── exemplos/           ← gerador de dados de teste
+├── tests/              ← testes automáticos (pytest)
+└── .github/workflows/  ← GitHub Actions: corre os testes a cada envio
 ```
+
+## Testes automáticos
+
+Há **20 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
+
+```bash
+pip install pytest
+python -m pytest
+```
+
+| Ficheiro | O que garante |
+|---|---|
+| `test_pipeline.py` | O fluxograma completo funciona; um ficheiro repetido é ignorado **mesmo com outro nome**; um ficheiro estragado vai para `erros/` sem parar os outros |
+| `test_limpeza.py` | Espaços, linhas vazias e duplicadas, `1.234,50` → 1234.5, datas → AAAA-MM-DD, outliers marcados mas nunca apagados |
+| `test_classificacao.py` | Palavras-chave levam à área certa, nenhuma linha se perde e a coluna "categoria" tem prioridade |
+| `test_editor_dados.py` | Validação de números, tabelas de auditoria protegidas, SQL perigoso bloqueado e **desfazer** (alterar, criar, apagar) |
+| `test_servidor.py` | Pedidos sem código secreto ou de outro site são recusados, o modo consulta não altera nada, e arrastar um ficheiro trata-o e mostra as etapas |
+
+O **GitHub Actions** ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) corre estes testes automaticamente a cada envio, em **Linux e Windows** e com **Python 3.11 e 3.13**. O selo "Testes" no topo deste README mostra se está tudo a passar.
 
 ## O que cada etapa faz
 

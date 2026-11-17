@@ -13,6 +13,7 @@ Usado em três sítios (todos passam por aqui, por isso as regras são as mesmas
         ed.inserir_registo("dados_estoque", {"descricao": "Cimento", "stock_atual": 40})
         ed.apagar_registo("dados_outros", 2)
         ed.executar_sql("UPDATE dados_vendas SET valor_total = 0 WHERE id_venda = 9")
+        ed.desfazer(57)        # anula a edição nº 57 do histórico
 
 Regras:
   - Só as tabelas de dados (dados_*) podem ser alteradas. O controle de importação
@@ -133,8 +134,14 @@ def _preparar(con, tabela: str, valores: dict) -> dict:
 
 
 # ---------------------------------------------------------------- alteração
+# As funções "_..." devolvem também o nº do registo no histórico (usado pelo
+# botão "Desfazer" do painel). As públicas devolvem só a linha.
 
-def atualizar_registo(tabela: str, rowid: int, alteracoes: dict, origem: str = "codigo") -> dict:
+def _registar(detalhe: dict, extra: dict | None) -> int:
+    return historico.registrar("edicao_manual", detalhe={**detalhe, **(extra or {})})
+
+
+def _atualizar(tabela: str, rowid: int, alteracoes: dict, origem: str, extra: dict | None = None):
     with conexao() as con:
         _validar_tabela(con, tabela, para_editar=True)
         antes = _ler_linha(con, tabela, rowid)
@@ -144,45 +151,100 @@ def atualizar_registo(tabela: str, rowid: int, alteracoes: dict, origem: str = "
         sets = ", ".join(f'"{c}" = ?' for c in valores)
         con.execute(f'UPDATE "{tabela}" SET {sets} WHERE rowid = ?', (*valores.values(), rowid))
         depois = _ler_linha(con, tabela, rowid)
-    historico.registrar("edicao_manual", detalhe={
-        "acao": "alterar", "tabela": tabela, "registo": rowid, "origem": origem,
-        "antes": {c: antes.get(c) for c in valores}, "depois": valores})
-    return depois
+    hid = _registar({"acao": "alterar", "tabela": tabela, "registo": rowid, "origem": origem,
+                     "antes": {c: antes.get(c) for c in valores}, "depois": valores}, extra)
+    return depois, hid
 
 
-def inserir_registo(tabela: str, valores: dict, origem: str = "codigo") -> dict:
+def _inserir(tabela: str, valores: dict, origem: str, extra: dict | None = None,
+             automaticos: bool = True, rowid: int | None = None):
     with conexao() as con:
         _validar_tabela(con, tabela, para_editar=True)
         colunas = {c["nome"] for c in _colunas(con, tabela)}
         valores = {k: v for k, v in valores.items() if not (isinstance(v, str) and v.strip() == "")}
-        # preenchimento automático das colunas de controlo
-        automaticos = {"arquivo_origem": "inserção manual",
-                       "data_importacao": datetime.now().isoformat(timespec="seconds"),
-                       cfg.COLUNA_CATEGORIA: tabela.removeprefix(PREFIXO_TABELA_DADOS),
-                       "outlier": 0}
-        for coluna, valor in automaticos.items():
-            if coluna in colunas and coluna not in valores:
-                valores[coluna] = valor
+        if automaticos:   # preenchimento automático das colunas de controlo
+            for coluna, valor in {"arquivo_origem": "inserção manual",
+                                  "data_importacao": datetime.now().isoformat(timespec="seconds"),
+                                  cfg.COLUNA_CATEGORIA: tabela.removeprefix(PREFIXO_TABELA_DADOS),
+                                  "outlier": 0}.items():
+                if coluna in colunas and coluna not in valores:
+                    valores[coluna] = valor
         preparado = _preparar(con, tabela, valores)
-        nomes = ", ".join(f'"{c}"' for c in preparado)
-        cur = con.execute(f'INSERT INTO "{tabela}" ({nomes}) VALUES ({", ".join("?" * len(preparado))})',
-                          tuple(preparado.values()))
+        if rowid is not None and _ler_linha(con, tabela, rowid):
+            rowid = None                     # o número já foi reutilizado → recebe um novo
+        nomes = [f'"{c}"' for c in preparado]
+        params = list(preparado.values())
+        if rowid is not None:                # repor com o mesmo número que tinha
+            nomes.append("rowid"); params.append(rowid)
+        cur = con.execute(f'INSERT INTO "{tabela}" ({", ".join(nomes)}) VALUES ({", ".join("?" * len(params))})', params)
         novo = _ler_linha(con, tabela, cur.lastrowid)
-    historico.registrar("edicao_manual", detalhe={
-        "acao": "inserir", "tabela": tabela, "registo": novo["_rowid"], "origem": origem, "depois": preparado})
-    return novo
+    hid = _registar({"acao": "inserir", "tabela": tabela, "registo": novo["_rowid"], "origem": origem,
+                     "depois": preparado}, extra)
+    return novo, hid
 
 
-def apagar_registo(tabela: str, rowid: int, origem: str = "codigo") -> dict:
+def _apagar(tabela: str, rowid: int, origem: str, extra: dict | None = None):
     with conexao() as con:
         _validar_tabela(con, tabela, para_editar=True)
         antes = _ler_linha(con, tabela, rowid)
         if not antes:
             raise ValueError(f"O registo nº {rowid} não existe em '{rotulo_tabela(tabela)}'.")
         con.execute(f'DELETE FROM "{tabela}" WHERE rowid = ?', (rowid,))
-    historico.registrar("edicao_manual", detalhe={
-        "acao": "apagar", "tabela": tabela, "registo": rowid, "origem": origem, "antes": antes})
-    return antes
+    hid = _registar({"acao": "apagar", "tabela": tabela, "registo": rowid, "origem": origem, "antes": antes}, extra)
+    return antes, hid
+
+
+def atualizar_registo(tabela: str, rowid: int, alteracoes: dict, origem: str = "codigo") -> dict:
+    return _atualizar(tabela, rowid, alteracoes, origem)[0]
+
+
+def inserir_registo(tabela: str, valores: dict, origem: str = "codigo") -> dict:
+    return _inserir(tabela, valores, origem)[0]
+
+
+def apagar_registo(tabela: str, rowid: int, origem: str = "codigo") -> dict:
+    return _apagar(tabela, rowid, origem)[0]
+
+
+# ---------------------------------------------------------------- desfazer
+
+def _edicoes() -> dict[int, dict]:
+    """Todas as edições manuais registadas: {id_no_historico: detalhe}."""
+    import json
+    with conexao(somente_leitura=True) as con:
+        linhas = con.execute("SELECT id, detalhe FROM historico WHERE tipo_evento = 'edicao_manual'").fetchall()
+    edicoes = {}
+    for hid, detalhe in linhas:
+        try:
+            edicoes[hid] = json.loads(detalhe)
+        except (TypeError, ValueError):
+            continue
+    return edicoes
+
+
+def desfazer(historico_id: int, origem: str = "codigo") -> dict:
+    """Anula uma edição manual (alterar, inserir ou apagar), usando o que ficou
+    guardado no histórico. A anulação também fica registada."""
+    edicoes = _edicoes()
+    d = edicoes.get(historico_id)
+    if d is None:
+        raise ValueError(f"Não existe nenhuma edição manual com o nº {historico_id} no histórico.")
+    if any(e.get("desfaz") == historico_id for e in edicoes.values()):
+        raise ValueError("Esta alteração já foi desfeita.")
+    if "desfaz" in d:
+        raise ValueError("Isto já é um 'desfazer'. Para repor, edite o registo novamente.")
+    acao, tabela, rowid = d.get("acao"), d.get("tabela"), d.get("registo")
+    extra = {"desfaz": historico_id}
+    if acao == "alterar":
+        linha, hid = _atualizar(tabela, rowid, d.get("antes") or {}, origem, extra)
+    elif acao == "inserir":
+        linha, hid = _apagar(tabela, rowid, origem, extra)
+    elif acao == "apagar":
+        antes = {k: v for k, v in (d.get("antes") or {}).items() if k != "_rowid"}
+        linha, hid = _inserir(tabela, antes, origem, extra, automaticos=False, rowid=rowid)
+    else:
+        raise ValueError("Alterações feitas com SQL não podem ser desfeitas automaticamente.")
+    return {"acao": acao, "tabela": tabela, "registo": linha.get("_rowid", rowid), "linha": linha, "historico_id": hid}
 
 
 _LEITURA = re.compile(r"^\s*(select|with|pragma\s+table_info)\b", re.I)
@@ -207,5 +269,5 @@ def executar_sql(sql: str, origem: str = "codigo", limite: int = 500) -> dict:
         raise ValueError("O controle de importação e o histórico são de auditoria e não podem ser alterados.")
     with conexao() as con:
         alteradas = con.execute(sql).rowcount
-    historico.registrar("edicao_manual", detalhe={"acao": "sql", "sql": sql, "linhas": alteradas, "origem": origem})
-    return {"tipo": "alteracao", "linhas_alteradas": alteradas}
+    hid = historico.registrar("edicao_manual", detalhe={"acao": "sql", "sql": sql, "linhas": alteradas, "origem": origem})
+    return {"tipo": "alteracao", "linhas_alteradas": alteradas, "historico_id": hid}

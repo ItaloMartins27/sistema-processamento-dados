@@ -118,6 +118,11 @@ TXT_SEPARADOR = "\t"             # tabulação (abre bem no Excel)
 DASHBOARD = {
     "titulo": "Painel de Gestão",
     "empresa": "",          # ex.: "Construções Silva, Lda." (aparece no topo do painel)
+    # Pode o cliente (modo consulta) arrastar ficheiros novos para o painel?
+    # True  = sim, o painel importa e trata os ficheiros sozinho
+    # False = só o desenvolvedor (python main.py painel --dev) pode importar
+    "importar_no_modo_consulta": True,
+    "tamanho_maximo_mb": 50,   # tamanho máximo de cada ficheiro enviado pelo painel
 }
 
 # ------------------------------------------------------------------

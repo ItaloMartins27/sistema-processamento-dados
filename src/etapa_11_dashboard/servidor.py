@@ -4,10 +4,16 @@ SERVIDOR LOCAL DO PAINEL
   python main.py painel          → modo CONSULTA: qualquer pessoa vê, ninguém altera
   python main.py painel --dev    → modo DESENVOLVEDOR: pode editar a base no próprio painel
 
+Nos dois modos é possível arrastar ficheiros para o painel: são guardados em
+dados/entrada/ e tratados pelo fluxograma completo, com o progresso mostrado
+ao vivo (pode desligar isto para o cliente em config → DASHBOARD).
+
 Segurança:
   - Só aceita ligações deste computador (127.0.0.1), nunca da rede.
-  - As alterações exigem um código secreto (token) criado de novo cada vez que o
-    servidor arranca e que só existe dentro da página aberta. Outro site não o conhece.
+  - Qualquer envio (ficheiros ou alterações) exige um código secreto (token) criado
+    de novo cada vez que o servidor arranca e que só existe dentro da página aberta.
+    Outro site não o conhece.
+  - Editar, apagar, SQL e desfazer só funcionam no modo desenvolvedor.
   - O ficheiro saida/dashboard/index.html (o que se envia ao cliente) é sempre só de consulta.
 """
 import json
@@ -16,13 +22,69 @@ import sqlite3
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
+from config import configuracoes as cfg
 from src.comum import editor_dados, logger
+from src.etapa_01_entrada import entrada
 from src.etapa_11_dashboard import dashboard
 
+ACOES_DEV = {"editar", "inserir", "apagar", "sql", "desfazer"}
 
-def _criar_handler(modo_dev: bool, token: str, porta: int):
+
+class Processamento:
+    """Corre o fluxograma numa thread e guarda o progresso para o painel ir mostrando."""
+
+    def __init__(self):
+        self.trinco = threading.Lock()
+        self.a_correr = False
+        self.eventos: list[dict] = []
+        self.resultado: list[dict] | None = None
+        self.erro: str | None = None
+
+    def estado(self) -> dict:
+        with self.trinco:
+            return {"a_correr": self.a_correr, "eventos": list(self.eventos),
+                    "resultado": self.resultado, "erro": self.erro}
+
+    def _ouvir(self, tipo, numero, texto):
+        with self.trinco:
+            if tipo == "etapa":
+                self.eventos.append({"etapa": str(numero), "titulo": texto})
+            elif texto.startswith("ARQUIVO: "):
+                self.eventos.append({"arquivo": texto.removeprefix("ARQUIVO: ")})
+
+    def iniciar(self) -> bool:
+        with self.trinco:
+            if self.a_correr:
+                return False
+            self.a_correr, self.eventos, self.resultado, self.erro = True, [], None, None
+        threading.Thread(target=self._correr, daemon=True).start()
+        return True
+
+    def _correr(self):
+        from src import pipeline          # importado aqui para evitar ciclos
+        logger.ouvir(self._ouvir)
+        try:
+            execucao = pipeline.executar()
+            resultado = [{"arquivo": a.arquivo.name, "status": a.status, "mensagem": a.mensagem,
+                          "linhas_lidas": a.linhas_lidas, "linhas_gravadas": a.linhas_gravadas}
+                         for a in execucao.arquivos]
+            with self.trinco:
+                self.resultado = resultado
+        except Exception as e:            # nunca deixa o painel "pendurado"
+            with self.trinco:
+                self.erro = f"{type(e).__name__}: {e}"
+        finally:
+            logger.deixar_de_ouvir(self._ouvir)
+            with self.trinco:
+                self.a_correr = False
+
+
+def _criar_handler(modo_dev: bool, token: str, porta: int, processamento: Processamento | None = None):
+    processamento = processamento or Processamento()
+    pode_importar = modo_dev or cfg.DASHBOARD.get("importar_no_modo_consulta", True)
+    tamanho_maximo = int(cfg.DASHBOARD.get("tamanho_maximo_mb", 50)) * 1024 * 1024
     hosts_validos = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
 
     class Handler(BaseHTTPRequestHandler):
@@ -52,13 +114,17 @@ def _criar_handler(modo_dev: bool, token: str, porta: int):
             try:
                 if url.path in ("/", "/index.html"):
                     html = dashboard.gerar_html(modo="dev" if modo_dev else "leitura",
-                                                token=token if modo_dev else None, api=True)
+                                                token=token, api=True)
                     return self._enviar(200, html.encode("utf-8"), "text/html; charset=utf-8")
                 if url.path == "/api/tabela":
                     nome = parse_qs(url.query).get("nome", [""])[0]
                     return self._json(200, {"ok": True, "tabela": editor_dados.ler_tabela(nome)})
                 if url.path == "/api/base":
                     return self._json(200, {"ok": True, "base": editor_dados.ler_base()})
+                if url.path == "/api/historico":
+                    return self._json(200, {"ok": True, "historico": editor_dados.ler_tabela("historico", 60)["linhas"]})
+                if url.path == "/api/progresso":
+                    return self._json(200, {"ok": True, **processamento.estado()})
                 return self._json(404, {"ok": False, "erro": "Página não encontrada."})
             except (ValueError, sqlite3.Error) as e:
                 return self._json(400, {"ok": False, "erro": str(e)})
@@ -66,23 +132,40 @@ def _criar_handler(modo_dev: bool, token: str, porta: int):
         def do_POST(self):
             if not self._host_ok():
                 return self._json(403, {"ok": False, "erro": "Acesso não permitido."})
-            if not modo_dev:
-                return self._json(403, {"ok": False, "erro": "Modo de consulta: as alterações estão desativadas."})
             if not secrets.compare_digest(self.headers.get("X-Token", ""), token):
                 return self._json(403, {"ok": False, "erro": "Pedido não autorizado."})
+            acao = urlparse(self.path).path.removeprefix("/api/")
+            if acao in ACOES_DEV and not modo_dev:
+                return self._json(403, {"ok": False, "erro": "Modo de consulta: as alterações estão desativadas."})
+            if acao in ("enviar", "processar") and not pode_importar:
+                return self._json(403, {"ok": False, "erro": "A importação de ficheiros está desligada no modo de consulta."})
             try:
                 tamanho = int(self.headers.get("Content-Length", 0))
-                corpo = json.loads(self.rfile.read(tamanho) or b"{}")
-                acao = urlparse(self.path).path.removeprefix("/api/")
+                if tamanho > tamanho_maximo:
+                    return self._json(413, {"ok": False, "erro": f"Ficheiro demasiado grande (máximo {tamanho_maximo // 1048576} MB)."})
+                bruto = self.rfile.read(tamanho)
+                if acao == "enviar":           # o corpo é o próprio ficheiro
+                    if processamento.estado()["a_correr"]:
+                        return self._json(409, {"ok": False, "erro": "Aguarde: ainda há ficheiros a ser tratados."})
+                    alvo = entrada.receber_ficheiro(unquote(self.headers.get("X-Nome-Ficheiro", "")), bruto)
+                    return self._json(200, {"ok": True, "nome": alvo.name})
+                if acao == "processar":
+                    if not processamento.iniciar():
+                        return self._json(409, {"ok": False, "erro": "Já está a decorrer um tratamento."})
+                    return self._json(200, {"ok": True})
+                corpo = json.loads(bruto or b"{}")
                 origem = "dashboard"
                 if acao == "editar":
-                    linha = editor_dados.atualizar_registo(corpo["tabela"], int(corpo["registo"]), corpo["alteracoes"], origem)
-                    resposta = {"ok": True, "linha": linha}
+                    linha, hid = editor_dados._atualizar(corpo["tabela"], int(corpo["registo"]), corpo["alteracoes"], origem)
+                    resposta = {"ok": True, "linha": linha, "historico_id": hid}
                 elif acao == "inserir":
-                    resposta = {"ok": True, "linha": editor_dados.inserir_registo(corpo["tabela"], corpo["valores"], origem)}
+                    linha, hid = editor_dados._inserir(corpo["tabela"], corpo["valores"], origem)
+                    resposta = {"ok": True, "linha": linha, "historico_id": hid}
                 elif acao == "apagar":
-                    editor_dados.apagar_registo(corpo["tabela"], int(corpo["registo"]), origem)
-                    resposta = {"ok": True}
+                    _, hid = editor_dados._apagar(corpo["tabela"], int(corpo["registo"]), origem)
+                    resposta = {"ok": True, "historico_id": hid}
+                elif acao == "desfazer":
+                    resposta = {"ok": True, **editor_dados.desfazer(int(corpo["historico_id"]), origem)}
                 elif acao == "sql":
                     resposta = {"ok": True, "resultado": editor_dados.executar_sql(corpo["sql"], origem)}
                 else:
