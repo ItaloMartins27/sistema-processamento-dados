@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import configuracoes as cfg
-from src.comum import logger
+from src.comum import areas, logger
 from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
 from src.etapa_10_ia import cliente_ia
 
@@ -19,7 +19,7 @@ COLUNAS_TECNICAS = {"importacao_id", "outlier", "arquivo_origem", "data_importac
 
 def estatisticas_locais(tabela: str, df: pd.DataFrame) -> str:
     categoria = tabela.removeprefix(PREFIXO_TABELA_DADOS)
-    nome = cfg.CATEGORIAS.get(categoria, {}).get("nome", categoria.capitalize())
+    nome = areas.nome_area(categoria)
     linhas = [f"### {nome} (tabela {tabela})",
               f"Registos: {len(df)} | Arquivos de origem: {df['arquivo_origem'].nunique() if 'arquivo_origem' in df else '-'}"]
     if "outlier" in df:

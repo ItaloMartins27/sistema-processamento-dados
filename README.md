@@ -4,7 +4,7 @@
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
 ![IA](https://img.shields.io/badge/IA-Claude%20(opcional)-D97757)
-![Testes](https://img.shields.io/badge/testes-28%20a%20passar-0ca30c?logo=pytest&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-34%20a%20passar-0ca30c?logo=pytest&logoColor=white)
 
 Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os dados, guarda tudo em SQL, exporta para os analistas e gera resumos com Inteligência Artificial**, com um **dashboard** para acompanhar tudo.
 
@@ -36,7 +36,7 @@ Foi construído a seguir o fluxograma do projeto. Cada caixa do fluxograma é um
                                [5] Tratamento e Limpeza     src/etapa_05_limpeza/
                                              │
                                [6] Classificação            src/etapa_06_classificacao/
-                        Construção · Vendas · Estoque
+              áreas criadas a partir dos ficheiros
                                              │
                                [7] Armazenamento em SQL     src/etapa_07_armazenamento/
                                              │
@@ -103,6 +103,9 @@ Para usar os seus dados, coloque os arquivos (`.csv`, `.txt`, `.xlsx`, `.json`) 
 | `python main.py apagar dados_outros 2` | Apaga o registo nº 2 (pede confirmação) |
 | `python main.py executar "UPDATE …"` | Executa SQL de alteração (pede confirmação) |
 | `python main.py desfazer 57` | Anula a edição nº 57 do histórico |
+| `python main.py renomear-area teclados "Periféricos"` | Muda o nome de uma área no painel |
+| `python main.py recomecar` | Base vazia, por exemplo para tirar os dados de exemplo (guarda uma cópia em `banco/copias/`) |
+| `python main.py recomecar --reimportar` | Base vazia e volta a tratar os ficheiros já processados com as regras atuais |
 | `python -m pytest` | Corre os testes automáticos |
 
 ## Dashboard
@@ -111,7 +114,7 @@ O painel foi pensado para **o cliente final**, incluindo quem não tem costume d
 
 - **Saudação com resumo:** "Boa tarde! 3 ficheiros foram tratados e 15 registos ficaram organizados…"
 - **Números principais clicáveis:** ficheiros recebidos, registos organizados, total em vendas (€), repetidos ignorados e pontos para rever. Cada um leva ao detalhe.
-- **Áreas do negócio:** um cartão por área (Construção, Vendas, Estoque…) com ícone, totais e percentagem. Um clique abre os registos dessa área.
+- **Áreas do negócio:** um cartão por área, com ícone, totais e percentagem. Um clique abre os registos dessa área. As áreas **não são fixas**: são criadas a partir dos ficheiros que chegam (ver abaixo).
 - **Precisa de atenção:** lista de avisos em linguagem simples (valores fora do normal, registos sem área, ficheiros repetidos ou com erro). Um clique mostra exatamente o que rever.
 - **Os seus dados:** escolher a área, pesquisar, filtrar "só valores fora do normal" e **Descarregar para Excel**.
 - **Atividade recente e resumo** em frases curtas, escritas pela IA quando está ligada.
@@ -122,7 +125,25 @@ O painel foi pensado para **o cliente final**, incluindo quem não tem costume d
 
 O título e o nome da empresa mostrados no topo mudam-se em `config/configuracoes.py` → `DASHBOARD`.
 
-Cada categoria tem sempre a mesma cor: **Construção** laranja/terracota, **Vendas** verde-água, **Estoque** azul e **Outros** cinza. A paleta foi validada para daltonismo.
+Cada área tem sempre a mesma cor. As áreas criadas pelos ficheiros recebem a próxima cor livre pela ordem em que apareceram, e o ícone é escolhido pelo nome da área (ex.: "Dispositivos" → monitor, "Frota" → camião). A paleta foi validada para daltonismo.
+
+### Áreas criadas a partir dos ficheiros
+
+Os nomes das áreas vêm dos próprios ficheiros, não de uma lista fixa:
+
+| Ficheiro inserido | Área no painel |
+|---|---|
+| `dispositivos_tecnologicos_nov2026.xlsx` | **Dispositivos tecnológicos** (área nova) |
+| `teclados e ratos - dezembro.csv` | **Teclados e ratos** (área nova) |
+| `dispositivos_dezembro.xlsx` | **Dispositivos tecnológicos** (meses diferentes reutilizam a mesma área) |
+| `vendas_novembro.csv` | **Vendas** |
+| ficheiro com a coluna `categoria` | a área escrita em cada linha (valores novos criam áreas novas) |
+| `relatorio_final.xlsx` (o nome não diz o assunto) | pelo conteúdo; com a IA ligada, ela sugere o nome (ex.: "Periféricos informáticos") |
+
+- Anos, meses e palavras como "relatório", "export" ou "final" são ignorados no nome, e os acentos são repostos ("tecnologicos" → "tecnológicos").
+- As áreas em `CATEGORIAS` (config) são só áreas conhecidas, com palavras-chave que ajudam quando o nome do ficheiro não diz nada. Pode deixar `CATEGORIAS = {}` e o sistema cria todas as áreas sozinho.
+- Para mudar um nome: `python main.py renomear-area dispositivos_tecnologicos "Periféricos informáticos"`.
+- As áreas criadas ficam na tabela `areas`, visível na aba Base de dados.
 
 | Tema escuro | Explorar dados |
 |---|---|
@@ -261,7 +282,7 @@ sistema_processamento/
 
 ## Testes automáticos
 
-Há **28 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
+Há **34 testes** em [`tests/`](tests/) que verificam o sistema de ponta a ponta. Cada teste corre numa pasta temporária própria, por isso **nunca toca nos dados reais**, e a IA fica desligada (sem custos nem internet).
 
 ```bash
 pip install pytest
@@ -274,6 +295,7 @@ python -m pytest
 | `test_limpeza.py` | Espaços, linhas vazias e duplicadas, `1.234,50` → 1234.5, datas → AAAA-MM-DD, outliers marcados mas nunca apagados |
 | `test_classificacao.py` | Palavras-chave levam à área certa, nenhuma linha se perde e a coluna "categoria" tem prioridade |
 | `test_editor_dados.py` | Validação de números, tabelas de auditoria protegidas, SQL perigoso bloqueado e **desfazer** (alterar, criar, apagar) |
+| `test_areas.py` | Nomes de áreas tirados dos ficheiros (com acentos, sem meses/anos), meses diferentes na mesma área, funciona sem áreas configuradas, a coluna categoria cria áreas, e renomear |
 | `test_dados_reais.py` | Excel com várias folhas lido por inteiro; a mesma linha em dois ficheiros só é gravada uma vez; o download traz a tabela completa (não só o que o painel mostra) |
 | `test_servidor.py` | Pedidos sem código secreto ou de outro site são recusados, o modo consulta não altera nada, e arrastar um ficheiro trata-o e mostra as etapas |
 
@@ -286,7 +308,7 @@ python -m pytest
 | 3. Duplicidade | Calcula o hash SHA-256 do **conteúdo**: um arquivo renomeado continua a ser detetado como repetido |
 | 4. Leitura | Deteta sozinho o separador (`;` `,` tab `\|`) e o encoding. Lê JSON e Excel, **com todas as folhas** (coluna `folha_origem`) |
 | 5. Limpeza | Padroniza nomes de colunas, tira espaços, remove linhas vazias e duplicadas, converte `1.234,50 €` → `1234.5`, uniformiza datas e marca outliers (IQR) sem os apagar |
-| 6. Classificação | Por defeito, **o ficheiro inteiro fica numa área**: coluna `categoria` (se existir), nome do ficheiro ou assunto mais frequente. Com `CLASSIFICAR_POR = "linha"`, cada linha vai para a sua área |
+| 6. Classificação | **As áreas são criadas a partir dos ficheiros.** O ficheiro inteiro fica numa área, decidida pela coluna `categoria` (se existir), pelo nome do ficheiro (cria a área se for nova), pelo assunto mais frequente ou pela IA. Com `CLASSIFICAR_POR = "linha"`, cada linha vai para a sua área |
 | 7. SQL | Uma tabela por categoria, com `importacao_id` e `arquivo_origem` para rastrear cada linha. Colunas novas são acrescentadas sozinhas. **Linhas que já existem** (vindas de outro ficheiro) não são gravadas duas vezes |
 | 8. TXT | Um TXT por categoria (separado por tabulação, abre no Excel) |
 | 9. Histórico | Todos os eventos com data/hora para consulta e auditoria |
@@ -300,7 +322,10 @@ python -m pytest
 | Desligar uma etapa (ex.: IA, dashboard) | `config/configuracoes.py` → `ETAPAS_ATIVAS` → `False` |
 | Retirar uma etapa de vez | `src/pipeline.py` → apagar a linha em `ETAPAS_POR_ARQUIVO` ou `ETAPAS_FINAIS` |
 | Acrescentar uma etapa | criar `src/etapa_12_xxx/`, escrever `def etapa_xxx(ctx)` e acrescentá-la à lista em `pipeline.py` |
-| Nova categoria (ex.: Financeiro) | `CATEGORIAS` em `configuracoes.py` (há um exemplo comentado). A tabela, o TXT e a cor no dashboard são criados sozinhos |
+| Nova área | Não é preciso fazer nada: basta inserir o ficheiro, e a área, a tabela, o TXT e a cor são criados sozinhos |
+| Mudar o nome de uma área | `python main.py renomear-area <chave> "Novo nome"` |
+| Área conhecida com palavras-chave (ajuda quando o nome do ficheiro não diz nada) | `CATEGORIAS` em `configuracoes.py` |
+| Palavras ignoradas nos nomes dos ficheiros | `src/comum/areas.py` → `PALAVRAS_VAZIAS`, `MESES`, `ACENTOS` |
 | Mudar palavras-chave | `CATEGORIAS[...]["palavras_chave"]` |
 | Classificar cada linha em vez do ficheiro inteiro | `CLASSIFICAR_POR = "linha"` |
 | Ler só a 1ª folha dos Excel | `EXCEL_LER_TODAS_AS_FOLHAS = False` |
@@ -321,7 +346,8 @@ python -m pytest
 |---|---|---|
 | `controle_importacao` | 2 | um registo por arquivo: hash, estado, linhas lidas/gravadas |
 | `historico` | 9 | todos os eventos com data/hora (auditoria) |
-| `dados_construcao`, `dados_vendas`, `dados_estoque`, `dados_outros` | 7 | dados tratados, com origem de cada linha |
+| `dados_<área>` (ex.: `dados_vendas`, `dados_dispositivos_tecnologicos`) | 7 | dados tratados, uma tabela por área, com a origem de cada linha |
+| `areas` | 6 | áreas criadas pelos ficheiros: nome que aparece no painel, data e origem do nome |
 
 ## Power Query
 

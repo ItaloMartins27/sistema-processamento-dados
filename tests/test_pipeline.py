@@ -9,8 +9,9 @@ from src.etapa_02_controle_importacao import controle
 
 def test_fluxo_completo_com_exemplos(com_exemplos):
     tabelas = {t["nome"]: t for t in editor_dados.listar_tabelas()}
-    for area in ("dados_construcao", "dados_vendas", "dados_estoque"):
+    for area in ("dados_vendas", "dados_estoque", "dados_dispositivos_tecnologicos"):
         assert tabelas[area]["total"] > 0, f"{area} ficou vazia"
+    assert tabelas["dados_dispositivos_tecnologicos"]["rotulo"] == "Dispositivos tecnológicos"   # área criada pelo ficheiro
     assert not any(cfg.PASTAS["entrada"].iterdir())           # ficheiros saíram da entrada
     assert any(cfg.PASTAS["processados"].iterdir())
     assert any(cfg.PASTAS["saida_txt"].iterdir())             # etapa 8: exportação TXT

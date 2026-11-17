@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS controle_importacao (
 );
 CREATE INDEX IF NOT EXISTS idx_controle_hash ON controle_importacao(hash_arquivo);
 
+-- Áreas do negócio criadas a partir dos ficheiros (nome bonito e quando apareceram)
+CREATE TABLE IF NOT EXISTS areas (
+    chave      TEXT PRIMARY KEY,   -- ex.: dispositivos_tecnologicos  (tabela dados_<chave>)
+    nome       TEXT NOT NULL,      -- ex.: Dispositivos tecnológicos   (o que aparece no painel)
+    criada_em  TEXT NOT NULL,
+    origem     TEXT                -- de onde veio o nome (ficheiro, coluna categoria, IA…)
+);
+
 -- Etapa 9: Histórico completo (auditoria)
 CREATE TABLE IF NOT EXISTS historico (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,

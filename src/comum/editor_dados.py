@@ -26,10 +26,11 @@ import sqlite3
 from datetime import datetime
 
 from config import configuracoes as cfg
+from src.comum import areas
 from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
 from src.etapa_09_historico import historico
 
-TABELAS_AUDITORIA = ["controle_importacao", "historico"]
+TABELAS_AUDITORIA = ["areas", "controle_importacao", "historico"]
 LIMITE_PADRAO = 2000
 
 
@@ -40,8 +41,9 @@ def rotulo_tabela(nome: str) -> str:
         return "Controle de importação"
     if nome == "historico":
         return "Histórico (auditoria)"
-    chave = nome.removeprefix(PREFIXO_TABELA_DADOS)
-    return cfg.CATEGORIAS.get(chave, {}).get("nome", chave.capitalize())
+    if nome == "areas":
+        return "Áreas criadas"
+    return areas.nome_area(nome.removeprefix(PREFIXO_TABELA_DADOS))
 
 
 def _todas_as_tabelas(con) -> list[str]:
@@ -240,6 +242,25 @@ def apagar_registo(tabela: str, rowid: int, origem: str = "codigo") -> dict:
     return _apagar(tabela, rowid, origem)[0]
 
 
+# ---------------------------------------------------------------- áreas
+
+def renomear_area(chave: str, nome: str, origem: str = "codigo") -> None:
+    """Muda o nome que aparece no painel (a tabela e os dados ficam iguais)."""
+    nome = nome.strip()
+    if not nome:
+        raise ValueError("Escreva o novo nome da área.")
+    with conexao() as con:
+        if not con.execute(f'SELECT 1 FROM sqlite_master WHERE type="table" AND name=?',
+                           (PREFIXO_TABELA_DADOS + chave,)).fetchone():
+            raise ValueError(f"A área '{chave}' não existe. Veja as áreas com: python main.py tabelas")
+        antes = areas.nome_area(chave)
+        con.execute("INSERT INTO areas (chave, nome, criada_em, origem) VALUES (?, ?, ?, 'renomeada') "
+                    "ON CONFLICT(chave) DO UPDATE SET nome = excluded.nome",
+                    (chave, nome, datetime.now().isoformat(timespec="seconds")))
+    historico.registrar("edicao_manual", detalhe={"acao": "renomear_area", "tabela": PREFIXO_TABELA_DADOS + chave,
+                                                  "antes": antes, "depois": nome, "origem": origem})
+
+
 # ---------------------------------------------------------------- desfazer
 
 def _edicoes() -> dict[int, dict]:
@@ -282,7 +303,7 @@ def desfazer(historico_id: int, origem: str = "codigo") -> dict:
 
 
 _LEITURA = re.compile(r"^\s*(select|with|pragma\s+table_info)\b", re.I)
-_AUDITORIA = re.compile(r"\b(controle_importacao|historico)\b", re.I)
+_AUDITORIA = re.compile(r"\b(controle_importacao|historico|areas)\b", re.I)
 
 
 def executar_sql(sql: str, origem: str = "codigo", limite: int = 500) -> dict:
@@ -300,7 +321,8 @@ def executar_sql(sql: str, origem: str = "codigo", limite: int = 500) -> dict:
             linhas = [dict(zip(colunas, r)) for r in cur.fetchmany(limite)]
         return {"tipo": "leitura", "colunas": colunas, "linhas": linhas}
     if _AUDITORIA.search(sql):
-        raise ValueError("O controle de importação e o histórico são de auditoria e não podem ser alterados.")
+        raise ValueError("O controle de importação, o histórico e as áreas são de auditoria/controlo e não podem ser alterados com SQL. "
+                         "Para mudar o nome de uma área: python main.py renomear-area <chave> \"Novo nome\".")
     with conexao() as con:
         alteradas = con.execute(sql).rowcount
     hid = historico.registrar("edicao_manual", detalhe={"acao": "sql", "sql": sql, "linhas": alteradas, "origem": origem})

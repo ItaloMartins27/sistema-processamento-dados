@@ -24,6 +24,11 @@ PONTO DE ENTRADA DO SISTEMA
   python main.py apagar dados_outros 2                 → apaga o registo nº 2 (pede confirmação)
   python main.py executar "UPDATE dados_vendas SET ..."→ executa SQL de alteração (pede confirmação)
   python main.py desfazer 57                           → anula a edição nº 57 do histórico
+  python main.py renomear-area teclados "Periféricos"  → muda o nome de uma área no painel
+
+  RECOMEÇAR (guarda sempre uma cópia da base antiga em banco/copias/)
+  python main.py recomecar                             → base vazia (ex.: tirar os dados de exemplo)
+  python main.py recomecar --reimportar                → base vazia + volta a tratar os ficheiros já processados
   python main.py historico --tipo edicao_manual        → lista as edições (e o nº de cada uma)
 """
 import argparse
@@ -34,7 +39,7 @@ import pandas as pd
 
 from config import configuracoes as cfg
 from src import pipeline
-from src.comum import logger
+from src.comum import areas, logger
 from src.comum import editor_dados
 from src.comum.banco import inicializar_banco
 from src.etapa_01_entrada.entrada import preparar_pastas
@@ -52,7 +57,8 @@ def mostrar_status():
     logger.banner("CONFIGURAÇÃO ATUAL")
     for etapa, ativa in cfg.ETAPAS_ATIVAS.items():
         print(f"  {'✔' if ativa else '✖'} {etapa}")
-    print(f"\n  Categorias: {', '.join(v['nome'] for v in cfg.CATEGORIAS.values())} (+ {cfg.CATEGORIA_PADRAO})")
+    print(f"\n  Áreas conhecidas: {', '.join(areas.listar().values()) or '(nenhuma — são criadas pelos ficheiros)'}")
+    print(f"  Áreas novas: criadas a partir do nome/conteúdo de cada ficheiro (modo: {cfg.CLASSIFICAR_POR})")
     disponivel, motivo = cliente_ia.ia_disponivel()
     print(f"  IA: {'disponível' if disponivel else 'modo local'} — {motivo}")
     print(f"  Banco: {cfg.BANCO_DADOS}")
@@ -83,6 +89,33 @@ def _mostrar_linhas(linhas: list[dict]) -> None:
     print(df.to_string(index=False))
 
 
+def recomecar(reimportar: bool, sim: bool) -> None:
+    """Começa com uma base vazia. A base antiga NÃO é apagada: vai para banco/copias/."""
+    import shutil
+    from datetime import datetime
+    processados = sorted(p for p in cfg.PASTAS["processados"].glob("*") if p.is_file() and not p.name.startswith("."))
+    aviso = "A base de dados atual vai ser guardada em banco/copias/ e o sistema fica vazio."
+    if reimportar:
+        aviso += f" Os {len(processados)} ficheiro(s) já processados voltam a ser tratados."
+    if not _confirmar(aviso + " Continuar?", sim):
+        print("Cancelado.")
+        return
+    if cfg.BANCO_DADOS.exists():
+        copias = cfg.PASTAS["banco"] / "copias"
+        copias.mkdir(parents=True, exist_ok=True)
+        destino = copias / f"sistema_{datetime.now():%Y-%m-%d_%H%M%S}.db"
+        shutil.move(str(cfg.BANCO_DADOS), destino)
+        logger.info(f"Cópia da base antiga: {destino.relative_to(cfg.RAIZ)}")
+    inicializar_banco()
+    if reimportar:
+        for ficheiro in processados:
+            shutil.move(str(ficheiro), cfg.PASTAS["entrada"] / ficheiro.name)
+        pipeline.executar()
+    else:
+        dashboard.gerar()
+    logger.info("Recomeçado ✔")
+
+
 def comandos_base(args) -> None:
     c = args.comando
     if c == "tabelas":
@@ -109,6 +142,9 @@ def comandos_base(args) -> None:
     elif c == "desfazer":
         r = editor_dados.desfazer(args.historico_id, origem="linha de comando")
         logger.info(f"Edição nº {args.historico_id} desfeita ✔ ({r['acao']} em {r['tabela']}, registo nº {r['registo']})")
+    elif c == "renomear-area":
+        editor_dados.renomear_area(args.chave, args.nome, origem="linha de comando")
+        logger.info(f"Área '{args.chave}' agora chama-se “{args.nome}” ✔")
     elif c == "executar":
         if not args.sql.strip().lower().startswith(("select", "with")) and \
                 not _confirmar("Esta instrução vai ALTERAR a base de dados. Continuar?", args.sim):
@@ -143,6 +179,8 @@ def main():
     p = sub.add_parser("apagar"); p.add_argument("tabela"); p.add_argument("registo", type=int); p.add_argument("--sim", action="store_true")
     p = sub.add_parser("executar"); p.add_argument("sql"); p.add_argument("--sim", action="store_true")
     p = sub.add_parser("desfazer"); p.add_argument("historico_id", type=int)
+    p = sub.add_parser("renomear-area"); p.add_argument("chave"); p.add_argument("nome")
+    p = sub.add_parser("recomecar"); p.add_argument("--reimportar", action="store_true"); p.add_argument("--sim", action="store_true")
     args = parser.parse_args()
 
     preparar_pastas()
@@ -175,7 +213,9 @@ def main():
     elif comando == "painel":
         from src.etapa_11_dashboard import servidor
         servidor.iniciar(modo_dev=args.dev, porta=args.porta, abrir=not args.nao_abrir)
-    elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar", "desfazer"):
+    elif comando == "recomecar":
+        recomecar(args.reimportar, args.sim)
+    elif comando in ("tabelas", "ver", "editar", "inserir", "apagar", "executar", "desfazer", "renomear-area"):
         try:
             comandos_base(args)
         except (ValueError, sqlite3.Error) as e:

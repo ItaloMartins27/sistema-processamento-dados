@@ -571,7 +571,7 @@ textarea#sql-texto:focus { border-color: var(--axis); box-shadow: 0 0 0 4px var(
     </div>
     <div class="chips" id="chips"></div>
     <div class="filtros">
-      <label class="pesquisa" id="pesquisa-box"><input id="pesquisa" type="search" placeholder="Pesquisar (produto, cliente, armazém…)" aria-label="Pesquisar nos registos"></label>
+      <label class="pesquisa" id="pesquisa-box"><input id="pesquisa" type="search" placeholder="Pesquisar…" aria-label="Pesquisar nos registos"></label>
       <label class="switch"><input type="checkbox" id="so-atencao"><span class="trilho"></span>Só valores fora do normal</label>
       <span class="contagem" id="contagem"></span>
     </div>
@@ -732,7 +732,27 @@ const ICONES = {
   ola: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M14 11.5a1.5 1.5 0 0 1 3 0v1"/><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.2L4.4 14.6a1.5 1.5 0 0 1 2.3-1.9L8 14"/>',
 };
 const ic = (n, cls = "") => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
-const ICONE_AREA = { construcao: "capacete", vendas: "carrinho", estoque: "caixa", outros: "pasta" };
+/* As áreas são criadas a partir dos ficheiros: o ícone é escolhido pelo NOME da área. */
+Object.assign(ICONES, {
+  dispositivo: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  pessoas: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>',
+  camiao: '<path d="M2 6h11v10H2z"/><path d="M13 9h4.5L21 12.5V16h-8"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+  ferramenta: '<path d="M14.5 5.5a4 4 0 0 0 5 5L12 18l-3 1-1-1 1-3z"/><path d="M5 19l3-3"/>',
+});
+const ICONE_AREA = [
+  [/constru|obra|cimento|material/, "capacete"],
+  [/venda|cliente|pedido|encomenda|fatura|loja/, "carrinho"],
+  [/estoque|stock|invent|armaz|produto/, "caixa"],
+  [/tecnolog|informat|dispositiv|eletron|computador|periferic|teclado|rato|mouse|telemov|equipamento|hardware|software/, "dispositivo"],
+  [/financ|pagamento|conta|despesa|receita|orcamento|custo|salario|banco/, "euro"],
+  [/pessoa|funcionari|colaborador|recursos humanos|equipa|rh\b/, "pessoas"],
+  [/transport|logistic|entrega|frota|veicul|camia/, "camiao"],
+  [/manutenc|repara|servico|assistenc/, "ferramenta"],
+];
+const iconeArea = (a) => {
+  const t = (a.chave + " " + a.nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return (ICONE_AREA.find(([re]) => re.test(t)) || [null, "pasta"])[1];
+};
 
 /* números a contar de 0 até ao valor */
 function contar(elemento, alvo, formatar) {
@@ -756,6 +776,11 @@ function aplicarCores() {
 /* ================= estado ================= */
 const estado = { area: null, termo: "", soAtencao: false, maisAtividade: false };
 const area = (chave) => D.categorias.find(a => a.chave === chave);
+/* Área cujo valor em euros vai para o destaque: "vendas" se existir, senão a de maior valor. */
+function areaComDinheiro() {
+  const comValor = D.categorias.map(a => ({ area: a, metrica: a.metricas.find(m => ehMoeda(m.coluna)) })).filter(x => x.metrica);
+  return comValor.find(x => x.area.chave === "vendas") || comValor.sort((x, y) => y.metrica.soma - x.metrica.soma)[0] || null;
+}
 const totalRegistos = () => D.categorias.reduce((s, a) => s + a.total, 0);
 
 function irPara(id) { document.getElementById(id).scrollIntoView({ behavior: reduzMovimento ? "auto" : "smooth", block: "start" }); }
@@ -870,14 +895,14 @@ function renderCabecalho() {
 }
 
 function renderKPIs() {
-  const k = D.kpis, vendas = area("vendas");
-  const mVenda = vendas && vendas.metricas.find(m => ehMoeda(m.coluna));
+  const k = D.kpis, dinheiro = areaComDinheiro(), vendas = dinheiro && dinheiro.area;
+  const mVenda = dinheiro && dinheiro.metrica;
   const atencao = k.outliers + k.erros;
   const cartoes = [
     { ico: "ficheiro", titulo: "Ficheiros recebidos", valor: k.recebidos, nota: `${nf0.format(k.processados)} tratados com sucesso`, ir: () => irPara("sec-atividade") },
     { ico: "camadas", titulo: "Registos organizados", valor: k.registos, nota: `em ${plural(D.categorias.length, "área", "áreas")}`, ir: () => irPara("dados") },
     mVenda
-      ? { ico: "euro", titulo: "Total em vendas", valor: mVenda.soma, moeda: true, nota: "ver vendas", ir: () => abrirArea("vendas"), cls: "largo" }
+      ? { ico: "euro", titulo: `Total em ${vendas.nome.toLowerCase()}`, valor: mVenda.soma, moeda: true, nota: `ver ${vendas.nome.toLowerCase()}`, ir: () => abrirArea(vendas.chave), cls: "largo" }
       : { ico: "grafico", titulo: "Áreas do negócio", valor: D.categorias.length, nota: "ver áreas", ir: () => irPara("sec-areas") },
     { ico: "copia", titulo: "Repetidos ignorados", valor: k.duplicados, nota: k.duplicados ? "não foram duplicados" : "nenhum repetido", ir: () => irPara("sec-atividade"), cls: "ok" },
     { ico: "alerta", titulo: "Para rever", valor: atencao, nota: atencao ? "ver avisos" : "tudo em ordem", ir: () => irPara("sec-avisos"), cls: atencao ? "alerta" : "ok" },
@@ -904,7 +929,7 @@ function renderAreas(animar = true) {
     b.setAttribute("aria-pressed", a.chave === estado.area);
     const metricas = [...a.metricas].sort((x, y) => ehMoeda(y.coluna) - ehMoeda(x.coluna)).slice(0, 2);
     b.innerHTML = `
-      <div class="cab"><span class="icone-area">${ic(ICONE_AREA[a.chave] || "pasta")}</span>
+      <div class="cab"><span class="icone-area">${ic(iconeArea(a))}</span>
         <div><div class="nome">${esc(a.nome)}</div><div class="qtd">${Math.round(a.total / total * 100)}% dos registos</div></div>
         <span class="num">${nf0.format(a.total)}</span></div>
       <div class="proporcao"><i style="width:${a.total / total * 100}%${animar ? "" : ";animation:none"}"></i></div>
@@ -953,7 +978,13 @@ function renderSituacao() {
   barrasH($("#graf-situacao"), Object.keys(SITUACAO).filter(s => cont[s]).map(s => ({ nome: SITUACAO[s].nome, valor: cont[s], cor: SITUACAO[s].cor, unidade: "ficheiro(s)" })));
 }
 
+function atualizarPesquisa() {
+  const a = area(estado.area); if (!a) return;
+  const exemplos = a.colunas.filter(c => !/^(id|codigo|outlier|arquivo_origem|folha_origem)/.test(c)).slice(0, 3).map(c => rotulo(c).toLowerCase());
+  $("#pesquisa").placeholder = `Pesquisar em ${a.nome}${exemplos.length ? ` (${exemplos.join(", ")}…)` : "…"}`;
+}
 function renderChips() {
+  atualizarPesquisa();
   const box = $("#chips"); box.innerHTML = "";
   D.categorias.forEach(a => {
     const b = document.createElement("button");
@@ -1078,8 +1109,8 @@ function renderResumo() {
     const partes = [];
     if (areas.length) {
       partes.push(`Foram organizados <strong>${plural(k.registos, "registo", "registos")}</strong> em ${plural(areas.length, "área", "áreas")}. A área com mais movimento é <strong>${esc(areas[0].nome)}</strong> (${nf0.format(areas[0].total)}).`);
-      const v = area("vendas"), m = v && v.metricas.find(x => ehMoeda(x.coluna));
-      if (m) partes.push(`O total registado em vendas é de <strong>${eur.format(m.soma)}</strong>.`);
+      const dinheiro = areaComDinheiro();
+      if (dinheiro) partes.push(`O total registado em ${esc(dinheiro.area.nome.toLowerCase())} é de <strong>${eur.format(dinheiro.metrica.soma)}</strong>.`);
       partes.push(k.outliers ? `Há <strong>${plural(k.outliers, "valor fora do normal", "valores fora do normal")}</strong> que vale a pena confirmar.` : "Não foram encontrados valores fora do normal.");
       if (k.duplicados) partes.push(`${plural(k.duplicados, "ficheiro repetido foi detetado e ignorado", "ficheiros repetidos foram detetados e ignorados")} automaticamente.`);
     } else partes.push("Assim que chegarem ficheiros, aparece aqui um resumo automático.");
@@ -1098,7 +1129,7 @@ function renderResumo() {
 function montarGuia() {
   const passos = [
     ["grafico", "Veja o resumo", "Os números no topo mostram como está tudo. Clique num deles para ir ao detalhe."],
-    ["camadas", "Escolha uma área", "Construção, Vendas, Estoque… Clique num cartão para ver os registos dessa área."],
+    ["camadas", "Escolha uma área", `${D.categorias.length ? D.categorias.slice(0, 3).map(a => a.nome).join(", ") + "… " : ""}As áreas são criadas a partir dos seus ficheiros. Clique num cartão para ver os registos dessa área.`],
     ["lupa", "Pesquise e descarregue", "Escreva na caixa de pesquisa para encontrar o que procura. O botão “Descarregar para Excel” guarda a lista."],
     ["alerta", "Fique atento aos avisos", "A caixa “Precisa de atenção” mostra o que deve ser revisto. Basta clicar."],
   ];

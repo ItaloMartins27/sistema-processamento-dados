@@ -79,11 +79,15 @@ PALAVRAS_COLUNA_DATA = ["data", "dt_", "date"]
 OUTLIER_FATOR_IQR = 1.5             # 1.5 = padrão; 3.0 = só outliers extremos
 
 # ------------------------------------------------------------------
-# ETAPA 6 — CLASSIFICAÇÃO POR CATEGORIA
+# ETAPA 6 — CLASSIFICAÇÃO POR ÁREA
 # ------------------------------------------------------------------
-# Para CRIAR uma categoria nova basta acrescentar um bloco aqui.
-# O sistema cria sozinho a tabela "dados_<chave>" no banco e o TXT.
-# Para RETIRAR uma categoria, apague (ou comente) o bloco.
+# As áreas NÃO são fixas: cada ficheiro novo cria a sua área a partir do nome
+# (ex.: "dispositivos_tecnologicos.xlsx" → área "Dispositivos tecnológicos").
+# Ver src/comum/areas.py. Mudar um nome: python main.py renomear-area <chave> "Nome"
+#
+# CATEGORIAS abaixo são só ÁREAS CONHECIDAS com palavras-chave: ajudam quando o
+# nome do ficheiro não diz nada (ex.: "relatorio.xlsx" com "cimento" → Construção).
+# São opcionais — pode deixar CATEGORIAS = {} e todas as áreas são criadas sozinhas.
 CATEGORIAS = {
     "construcao": {
         "nome": "Construção",
@@ -155,6 +159,7 @@ IA = {
     "usar_fallback_servidor": True,      # se o modelo recusar, tenta outro automaticamente
     "resumos_automaticos": True,
     "classificacao_automatica": True,    # reclassifica linhas que ficaram em "outros"
+    "nomear_areas": True,                # sugere o nome da área quando o ficheiro não diz o assunto
     "max_linhas_classificacao": 100,     # limite por execução (controla custo)
     "linhas_amostra_resumo": 15,
 }

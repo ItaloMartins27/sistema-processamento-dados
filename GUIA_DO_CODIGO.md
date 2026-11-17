@@ -22,7 +22,7 @@ O [README](README.md) explica *o que* o sistema faz. Este guia explica *onde* es
 |---|---|
 | **Run and Debug** (⌘/Ctrl+Shift+D), depois **F5** | ① Processar ficheiros · ② Criar exemplos · ③ Painel consulta · ④ Painel desenvolvedor · ⑤ Dashboard estático · ⑥ Testes |
 | **Terminal → Run Task…** | Instalar bibliotecas, processar, ver estado, ver tabelas, ver histórico, correr testes |
-| **Testing** (ícone do frasco) | Os 28 testes, cada um com botão ▶ para correr sozinho |
+| **Testing** (ícone do frasco) | Os 34 testes, cada um com botão ▶ para correr sozinho |
 
 > **Ver uma etapa a acontecer:**
 > 1. Abra, por exemplo, [`src/etapa_05_limpeza/limpeza.py`](src/etapa_05_limpeza/limpeza.py).
@@ -88,6 +88,7 @@ sistema_processamento/
 │   │                            servidor.py ............ servidor local: importar, editar, desfazer
 │   │
 │   └── comum/                   banco.py ............... ligação ao SQLite e criação das tabelas
+│                                areas.py ............... áreas criadas a partir dos ficheiros (nomes, acentos)
 │                                editor_dados.py ........ ler / alterar / desfazer registos (com regras)
 │                                logger.py .............. mostra no ecrã e guarda em logs/
 │                                texto.py ............... normalizar texto e nomes de colunas
@@ -145,7 +146,7 @@ Exemplo: `vendas.csv` é colocado em `dados/entrada/` ou arrastado para o painel
 | 3 | `duplicidade.verificar()` | Calcula o hash. **Se já existir, pára aqui** e vai para `duplicados/` |
 | 4 | `leitor.ler_arquivo()` | Deteta o separador e o encoding (Excel: junta todas as folhas) → tabela pandas (`ctx.df`) |
 | 5 | `limpeza.limpar()` | Corre cada passo de `PASSOS_LIMPEZA`, por ordem |
-| 6 | `classificador.classificar()` | Decide a área do ficheiro (ou de cada linha, conforme `CLASSIFICAR_POR`) → `ctx.dados_por_categoria` |
+| 6 | `classificador.classificar()` | Decide a área do ficheiro, criando-a a partir do nome se for nova (`areas.area_do_nome()`) → `ctx.dados_por_categoria` |
 | 7 | `armazenamento.salvar()` | Calcula a impressão digital de cada linha (`hash_linha`), salta as que já existem e grava em `dados_vendas`, … |
 | — | `entrada.mover_arquivo()` | Move para `processados/` (ou `erros/` se falhou) |
 | 8 | `exportar_txt.exportar()` | Cria `saida/txt/<data>/vendas.txt` |
@@ -162,7 +163,12 @@ Tudo o que um ficheiro "sabe" enquanto passa pelas etapas está no objeto `Conte
 | Quero… | Ficheiro | O quê |
 |---|---|---|
 | Ligar ou desligar uma etapa | `config/configuracoes.py` | `ETAPAS_ATIVAS` → `True` / `False` |
-| Criar uma categoria nova (ex.: "Compras") | `config/configuracoes.py` | Acrescentar um bloco em `CATEGORIAS` com nome e palavras-chave. A cor é escolhida sozinha; o ícone pode ser dado em `ICONE_AREA` no `template.html` |
+| Criar uma área nova | — | Não é preciso: basta inserir o ficheiro (ex.: `compras_dez.xlsx` cria "Compras") |
+| Mudar o nome de uma área | linha de comando | `python main.py renomear-area <chave> "Novo nome"` |
+| Como o nome do ficheiro vira nome de área | `src/comum/areas.py` | `area_do_nome()`, `PALAVRAS_VAZIAS`, `MESES`, `ACENTOS` |
+| Ícone de uma área | `src/etapa_11_dashboard/template.html` | `ICONE_AREA` (escolhe pelo nome da área) |
+| Área conhecida com palavras-chave | `config/configuracoes.py` | Bloco em `CATEGORIAS` (opcional) |
+| Tirar os dados de exemplo | linha de comando | `python main.py recomecar` (guarda uma cópia da base antiga) |
 | Mudar as palavras que classificam | `config/configuracoes.py` | `CATEGORIAS[...]["palavras_chave"]` |
 | Classificar cada linha em vez do ficheiro inteiro | `config/configuracoes.py` | `CLASSIFICAR_POR = "linha"` |
 | Ler só a primeira folha dos Excel | `config/configuracoes.py` | `EXCEL_LER_TODAS_AS_FOLHAS = False` |
@@ -194,7 +200,8 @@ Tudo o que um ficheiro "sabe" enquanto passa pelas etapas está no objeto `Conte
 |---|---|---|
 | `controle_importacao` | Etapa 2 | Um registo por ficheiro recebido: estado, hash, linhas lidas e gravadas |
 | `historico` | Etapa 9 | Tudo o que aconteceu, incluindo cada edição manual com o valor antes e depois |
-| `dados_construcao`, `dados_vendas`, `dados_estoque`, `dados_outros` | Etapa 7 | Os dados tratados, uma tabela por área |
+| `dados_<área>` (ex.: `dados_vendas`, `dados_dispositivos_tecnologicos`) | Etapa 7 | Os dados tratados, uma tabela por área |
+| `areas` | Etapa 6 | As áreas criadas a partir dos ficheiros (nome bonito, data, origem) |
 
 Para ver as tabelas no VS Code, clique em `banco/sistema.db` (com a extensão SQLite Viewer). Também as pode ver no painel → **Base de dados**.
 

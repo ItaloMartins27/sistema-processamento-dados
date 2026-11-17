@@ -48,7 +48,17 @@ def gerar():
     (pasta / "registos_diversos.json").write_text(json.dumps(registos, ensure_ascii=False, indent=2),
                                                   encoding="utf-8")
 
-    # 4) Cópia do arquivo de vendas com outro nome → deve ser detetado como DUPLICADO
+    # 4) Assunto NOVO (não está na configuração) → o sistema cria a área "Dispositivos tecnológicos"
+    pd.DataFrame({
+        "Código": ["TEC-01", "TEC-02", "TEC-03", "TEC-04", "TEC-05", "TEC-06"],
+        "Produto": ["Rato sem fios", "Teclado mecânico", "Monitor 27\"", "Auscultadores USB", "Webcam HD", "Teclado mecânico"],
+        "Marca": ["Logi", "Keyo", "Vista", "Sonik", "Vista", "Keyo"],
+        "Quantidade": [25, 12, 8, 30, 15, 12],
+        "Preço Unitário (€)": ["19,90", "79,00", "229,00", "34,50", "49,90", "79,00"],
+        "Data Compra": ["03/11/2026", "05/11/2026", "05/11/2026", "08/11/2026", "10/11/2026", "05/11/2026"],
+    }).to_excel(pasta / "dispositivos_tecnologicos_nov2026.xlsx", index=False)
+
+    # 5) Cópia do arquivo de vendas com outro nome → deve ser detetado como DUPLICADO
     (pasta / "vendas_novembro_copia.csv").write_bytes((pasta / "vendas_novembro.csv").read_bytes())
 
     print(f"Arquivos de exemplo criados em {pasta}:")

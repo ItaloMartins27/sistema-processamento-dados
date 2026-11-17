@@ -19,7 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from config import configuracoes as cfg
-from src.comum import editor_dados, logger
+from src.comum import areas, editor_dados, logger
 from src.comum.banco import PREFIXO_TABELA_DADOS, conexao, tabelas_de_dados
 from src.etapa_10_ia import cliente_ia
 
@@ -43,9 +43,11 @@ MAX_LINHAS_TABELA = 300
 
 
 def _cores() -> dict:
+    """Cada área tem sempre a mesma cor: as conhecidas têm cor fixa, as criadas pelos
+    ficheiros recebem a próxima cor livre pela ordem em que apareceram."""
     cores = dict(CORES_FIXAS)
     livres = iter(CORES_EXTRA)
-    for chave in cfg.CATEGORIAS:
+    for chave in areas.listar():
         if chave not in cores:
             cores[chave] = next(livres, ("#898781", "#898781"))
     return cores
@@ -75,7 +77,7 @@ def _colunas_numericas(df):
 
 
 def _info_categoria(chave: str, df: pd.DataFrame, cor) -> dict:
-    nome = cfg.CATEGORIAS.get(chave, {}).get("nome", chave.capitalize())
+    nome = areas.nome_area(chave)
     numericas = _colunas_numericas(df)
     metricas = []
     for c in numericas[:3]:
@@ -126,8 +128,9 @@ def coletar_dados() -> dict:
                    for t in tabelas_de_dados(con)}
 
     # ordem fixa: categorias da configuração primeiro, "outros" no fim
-    ordem = [c for c in cfg.CATEGORIAS if c in tabelas] + \
-            [c for c in tabelas if c not in cfg.CATEGORIAS and c != cfg.CATEGORIA_PADRAO] + \
+    conhecidas = list(areas.listar())
+    ordem = [c for c in conhecidas if c in tabelas] + \
+            [c for c in tabelas if c not in conhecidas and c != cfg.CATEGORIA_PADRAO] + \
             ([cfg.CATEGORIA_PADRAO] if cfg.CATEGORIA_PADRAO in tabelas else [])
     categorias = [_info_categoria(c, tabelas[c], cores.get(c, cores[cfg.CATEGORIA_PADRAO])) for c in ordem]
 
