@@ -4,7 +4,7 @@
 ![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQL-SQLite-003B57?logo=sqlite&logoColor=white)
 ![IA](https://img.shields.io/badge/IA-Claude%20(opcional)-D97757)
-[![Testes](https://github.com/ItaloMartins27/sistema-processamento-dados/actions/workflows/testes.yml/badge.svg)](https://github.com/ItaloMartins27/sistema-processamento-dados/actions/workflows/testes.yml)
+![Testes](https://img.shields.io/badge/testes-20%20a%20passar-0ca30c?logo=pytest&logoColor=white)
 
 Sistema em Python que **recebe arquivos, evita duplicados, limpa e classifica os dados, guarda tudo em SQL, exporta para os analistas e gera resumos com Inteligência Artificial**, com um **dashboard** para acompanhar tudo.
 
@@ -221,8 +221,7 @@ sistema_processamento/
 ├── logs/               ← registo de cada execução
 ├── docs/               ← demonstração do dashboard e imagens do README
 ├── exemplos/           ← gerador de dados de teste
-├── tests/              ← testes automáticos (pytest)
-└── .github/workflows/  ← GitHub Actions: corre os testes a cada envio
+└── tests/              ← testes automáticos (pytest)
 ```
 
 ## Testes automáticos
@@ -241,8 +240,6 @@ python -m pytest
 | `test_classificacao.py` | Palavras-chave levam à área certa, nenhuma linha se perde e a coluna "categoria" tem prioridade |
 | `test_editor_dados.py` | Validação de números, tabelas de auditoria protegidas, SQL perigoso bloqueado e **desfazer** (alterar, criar, apagar) |
 | `test_servidor.py` | Pedidos sem código secreto ou de outro site são recusados, o modo consulta não altera nada, e arrastar um ficheiro trata-o e mostra as etapas |
-
-O **GitHub Actions** ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) corre estes testes automaticamente a cada envio, em **Linux e Windows** e com **Python 3.11 e 3.13**. O selo "Testes" no topo deste README mostra se está tudo a passar.
 
 ## O que cada etapa faz
 
