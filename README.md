@@ -14,6 +14,8 @@ Foi construído a seguir o fluxograma do projeto. Cada caixa do fluxograma é um
 
 ![Dashboard — tema claro](docs/img/dashboard-claro.png)
 
+> **Vai ler ou alterar o código?** Abra `sistema_processamento.code-workspace` no VS Code e siga o [**Guia do código**](GUIA_DO_CODIGO.md).
+
 ---
 
 ## Fluxograma → código
@@ -192,6 +194,8 @@ sistema_processamento/
 ├── main.py                           ← ponto de entrada (comandos)
 ├── requirements.txt                  ← bibliotecas
 ├── pytest.ini                        ← configuração dos testes
+├── GUIA_DO_CODIGO.md                 ← ★ como navegar e alterar o código
+├── sistema_processamento.code-workspace ← abrir no VS Code (atalhos, depuração, tarefas)
 ├── config/
 │   └── configuracoes.py              ← ★ tudo o que se pode mudar está aqui
 ├── src/

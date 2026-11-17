@@ -1,4 +1,31 @@
 <!doctype html>
+<!--
+=====================================================================
+ MODELO DO PAINEL (Etapa 11) — um único ficheiro com 3 partes:
+
+   1. <style>  ESTILO (cores, tamanhos, animações)
+        :root ............... cores do tema claro  (mudar a cor da marca: --brand / --accent)
+        prefers-color-scheme  cores do tema escuro
+        Botões · Cabeçalho · KPIs · Áreas · Avisos · Gráficos · Tabela
+        Atividade · Guia · Abas · Base de dados · Importar ficheiros · Desfazer
+
+   2. <body>   ESTRUTURA (o que aparece no ecrã)
+        <header class="hero"> ..... título, botões e abas Painel | Base de dados
+        #vista-painel ............. números, áreas, avisos, dados, atividade, resumo
+        #vista-base ............... tabelas da base de dados (consulta / edição)
+        <dialog> .................. guia, novo registo, progresso da importação
+
+   3. <script> COMPORTAMENTO (JavaScript)
+        const D = ... ............. os dados, colocados aqui pelo dashboard.py
+        utilitários · ícones · gráficos · secções · guia · tema
+        Base de dados ............. editar, criar, apagar, SQL, desfazer
+        Importar ficheiros ........ arrastar e largar + progresso ao vivo
+        arranque .................. o que corre quando a página abre
+
+ Dica VS Code: ⌘/Ctrl+F e procure "================" para saltar entre secções,
+ ou use ⌘/Ctrl+Shift+O para a lista de secções.
+=====================================================================
+-->
 <html lang="pt">
 <head>
 <meta charset="utf-8">

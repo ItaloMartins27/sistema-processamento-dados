@@ -1,0 +1,130 @@
+{
+  // Abra ESTE ficheiro no VS Code (File → Open Workspace from File…)
+  // para ter tudo pronto: atalhos para correr o sistema, depuração, testes
+  // e a lista de pastas organizada. Guia completo: GUIA_DO_CODIGO.md
+  "folders": [
+    { "name": "Sistema de Processamento", "path": "." }
+  ],
+
+  "settings": {
+    // esconder o que não interessa ao ler o código
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/.pytest_cache": true,
+      "**/.DS_Store": true,
+      ".venv": true
+    },
+    "search.exclude": {
+      "docs/index.html": true,
+      "saida/**": true,
+      "logs/**": true,
+      "banco/**": true
+    },
+
+    // agrupar ficheiros relacionados na barra lateral (clique na seta para abrir)
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+      "README.md": "GUIA_DO_CODIGO.md",
+      "main.py": "requirements.txt, pytest.ini",
+      "Abrir Painel.command": "Abrir Painel.bat, Abrir Painel (Desenvolvedor).*"
+    },
+    "explorer.sortOrder": "foldersNestsFiles",
+
+    // Python e testes
+    "python.analysis.extraPaths": ["${workspaceFolder}"],
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests"],
+    "python.terminal.activateEnvironment": true,
+
+    // leitura confortável
+    "editor.rulers": [120],
+    "editor.renderWhitespace": "boundary",
+    "editor.stickyScroll.enabled": true,
+    "breadcrumbs.enabled": true,
+    "files.encoding": "utf8",
+    "files.associations": { "*.command": "shellscript" }
+  },
+
+  "launch": {
+    "version": "0.2.0",
+    // Separador "Run and Debug" (Ctrl/⌘+Shift+D): escolha e carregue F5.
+    // Pode pôr pontos de paragem (clique à esquerda do nº da linha) para ver cada etapa a acontecer.
+    "configurations": [
+      {
+        "name": "① Processar ficheiros (fluxograma completo)",
+        "type": "debugpy", "request": "launch",
+        "program": "${workspaceFolder}/main.py",
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal", "justMyCode": true
+      },
+      {
+        "name": "② Criar ficheiros de exemplo",
+        "type": "debugpy", "request": "launch",
+        "program": "${workspaceFolder}/main.py", "args": ["exemplo"],
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal"
+      },
+      {
+        "name": "③ Painel — modo consulta (cliente)",
+        "type": "debugpy", "request": "launch",
+        "program": "${workspaceFolder}/main.py", "args": ["painel"],
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal"
+      },
+      {
+        "name": "④ Painel — modo desenvolvedor (pode editar)",
+        "type": "debugpy", "request": "launch",
+        "program": "${workspaceFolder}/main.py", "args": ["painel", "--dev"],
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal"
+      },
+      {
+        "name": "⑤ Gerar o dashboard estático (para enviar ao cliente)",
+        "type": "debugpy", "request": "launch",
+        "program": "${workspaceFolder}/main.py", "args": ["dashboard", "--abrir"],
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal"
+      },
+      {
+        "name": "⑥ Testes automáticos",
+        "type": "debugpy", "request": "launch",
+        "module": "pytest", "args": ["-v"],
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal"
+      },
+      {
+        "name": "Correr o ficheiro aberto",
+        "type": "debugpy", "request": "launch",
+        "program": "${file}",
+        "cwd": "${workspaceFolder}", "console": "integratedTerminal",
+        "env": { "PYTHONPATH": "${workspaceFolder}" }
+      }
+    ]
+  },
+
+  "tasks": {
+    "version": "2.0.0",
+    // Terminal → Run Task… (ou ⌘/Ctrl+Shift+P → "Tasks: Run Task")
+    "tasks": [
+      { "label": "Instalar bibliotecas", "type": "shell",
+        "command": "${command:python.interpreterPath} -m pip install -r requirements.txt pytest", "problemMatcher": [] },
+      { "label": "Processar ficheiros", "type": "shell",
+        "command": "${command:python.interpreterPath} main.py", "problemMatcher": [], "group": { "kind": "build", "isDefault": true } },
+      { "label": "Ver estado (o que está ligado)", "type": "shell",
+        "command": "${command:python.interpreterPath} main.py status", "problemMatcher": [] },
+      { "label": "Ver tabelas da base de dados", "type": "shell",
+        "command": "${command:python.interpreterPath} main.py tabelas", "problemMatcher": [] },
+      { "label": "Ver histórico", "type": "shell",
+        "command": "${command:python.interpreterPath} main.py historico", "problemMatcher": [] },
+      { "label": "Correr os testes", "type": "shell",
+        "command": "${command:python.interpreterPath} -m pytest -v", "problemMatcher": [], "group": { "kind": "test", "isDefault": true } }
+    ]
+  },
+
+  "extensions": {
+    // O VS Code sugere instalar estas extensões ao abrir o workspace
+    "recommendations": [
+      "ms-python.python",
+      "ms-python.debugpy",
+      "qwtel.sqlite-viewer",
+      "mechatroner.rainbow-csv",
+      "ms-toolsai.datawrangler"
+    ]
+  }
+}
